@@ -6,7 +6,12 @@ import { motion } from 'motion/react';
 /* Chapter 02: Supervised vs. Unsupervised vs. Reinforcement Learning Loop */
 export function Stage2ParadigmsIdeaSvg() {
   return (
-    <svg viewBox="0 0 420 185" className="w-full h-auto">
+    <svg
+      viewBox="0 0 420 185"
+      className="w-full h-auto"
+      role="img"
+      aria-label="Three ML paradigms: Supervised labeled prediction, Unsupervised clustering, and Reinforcement agent-environment rewards"
+    >
       {/* Column 1: Supervised */}
       <rect
         x={10}
@@ -97,9 +102,9 @@ export function Stage2ParadigmsIdeaSvg() {
         cx={236}
         cy={116}
         r={20}
-        fill="#0EA5E9"
+        fill="#2563EB"
         fillOpacity="0.12"
-        stroke="#0284C7"
+        stroke="#1D4ED8"
         strokeDasharray="3 3"
         initial={{ scale: 0.6, opacity: 0 }}
         animate={{ scale: 1, opacity: 1 }}
@@ -209,7 +214,12 @@ export function Stage2ParadigmsIdeaSvg() {
 /* Chapter 16: 3x3 Convolution Kernel Sliding to Feature Map */
 export function Stage16CNNIdeaSvg() {
   return (
-    <svg viewBox="0 0 420 185" className="w-full h-auto">
+    <svg
+      viewBox="0 0 420 185"
+      className="w-full h-auto"
+      role="img"
+      aria-label="3 by 3 convolution kernel sliding over a 5 by 5 input grid to produce an edge feature map"
+    >
       <rect
         x={10}
         y={12}
@@ -370,7 +380,12 @@ export function Stage17TransformerIdeaSvg() {
   const xs = [36, 92, 154, 214, 278, 332, 380];
 
   return (
-    <svg viewBox="0 0 420 185" className="w-full h-auto">
+    <svg
+      viewBox="0 0 420 185"
+      className="w-full h-auto"
+      role="img"
+      aria-label="Self-attention arcs linking the pronoun it strongly to animal when paired with tired"
+    >
       <rect
         x={10}
         y={12}

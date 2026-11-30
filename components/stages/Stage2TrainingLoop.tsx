@@ -165,7 +165,7 @@ export default function Stage2TrainingLoop() {
       {/* Two-Zone Sandbox Layout */}
       <div className="grid gap-6 lg:grid-cols-12 items-start">
         {/* Left Zone (65%): Scatter Plot + Vertical Residuals + Error Meter */}
-        <div className="lg:col-span-8 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5">
+        <div className="lg:col-span-8 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5">
           <div className="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-slate-100 dark:border-slate-800">
             <div>
               <h3 className="font-display text-base font-semibold text-slate-900 dark:text-slate-100">
@@ -276,7 +276,7 @@ export default function Stage2TrainingLoop() {
                       y1={toY(w * 2 + b)}
                       x2={toX(4)}
                       y2={toY(w * 2 + b)}
-                      stroke="#0284C7"
+                      stroke="#1D4ED8"
                       strokeWidth="2"
                       strokeDasharray="3 3"
                     />
@@ -285,13 +285,13 @@ export default function Stage2TrainingLoop() {
                       y1={toY(w * 2 + b)}
                       x2={toX(4)}
                       y2={toY(w * 4 + b)}
-                      stroke="#0284C7"
+                      stroke="#1D4ED8"
                       strokeWidth="2.5"
                     />
                     <text
                       x={toX(4) + 6}
                       y={(toY(w * 2 + b) + toY(w * 4 + b)) / 2}
-                      className="fill-sky-700 dark:fill-sky-300 text-[10px] font-mono font-semibold"
+                      className="fill-blue-700 dark:fill-blue-300 text-[10px] font-mono font-semibold"
                     >
                       Δy/Δx = {w.toFixed(2)}
                     </text>
@@ -304,7 +304,7 @@ export default function Stage2TrainingLoop() {
                   y1={toY(b)}
                   x2={toX(8)}
                   y2={toY(w * 8 + b)}
-                  stroke="#0284C7"
+                  stroke="#1D4ED8"
                   strokeWidth={highlightKey === 'slope' ? 4 : 3}
                   className="transition-all duration-100 ease-out"
                 />
@@ -397,7 +397,7 @@ export default function Stage2TrainingLoop() {
 
         {/* Right Zone (35%): Manual Knobs vs Auto-Train Controls */}
         <div className="lg:col-span-4 space-y-4">
-          <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 space-y-4">
+          <div className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 space-y-4">
             <div>
               <h3 className="font-display text-base font-semibold text-slate-900 dark:text-slate-100">
                 Parameter Dials
@@ -415,7 +415,7 @@ export default function Stage2TrainingLoop() {
                 min={-1}
                 max={2.5}
                 step={0.02}
-                accentColor="#0284C7"
+                accentColor="#1D4ED8"
                 highlighted={highlightKey === 'slope'}
                 onChange={(val) => {
                   stopAutoTrain();
@@ -444,7 +444,7 @@ export default function Stage2TrainingLoop() {
               <button
                 type="button"
                 onClick={isAutoTraining ? stopAutoTrain : startAutoTrain}
-                className="inline-flex w-full items-center justify-center gap-2 rounded-lg bg-sky-700 dark:bg-sky-500 px-4 py-2.5 text-sm font-medium text-white dark:text-slate-950 hover:bg-sky-800 dark:hover:bg-sky-400 transition-colors cursor-pointer"
+                className="inline-flex w-full items-center justify-center gap-2 rounded-lg bg-blue-700 dark:bg-blue-600 px-4 py-2.5 text-sm font-medium text-white hover:bg-blue-800 dark:hover:bg-blue-500 transition-colors cursor-pointer"
               >
                 {isAutoTraining ? (
                   <>
@@ -471,9 +471,9 @@ export default function Stage2TrainingLoop() {
           </div>
 
           {/* 4-Step Loop Summary */}
-          <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4">
+          <div className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4">
             <div className="flex items-center gap-2 text-xs font-semibold text-slate-800 dark:text-slate-200">
-              <Sparkles className="h-3.5 w-3.5 text-sky-600 dark:text-sky-400" />
+              <Sparkles className="h-3.5 w-3.5 text-blue-700 dark:text-blue-400" />
               The Universal 4-Step Loop
             </div>
             <ol className="mt-2.5 space-y-1.5 text-xs text-slate-600 dark:text-slate-400 list-decimal list-inside">

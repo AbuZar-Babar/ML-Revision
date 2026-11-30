@@ -11,7 +11,6 @@ import {
   StepForward,
 } from 'lucide-react';
 import { useApp } from '@/context/AppContext';
-import InfoPopover from '@/components/common/InfoPopover';
 import LiveEquation from '@/components/common/LiveEquation';
 import {
   createInitialRLState,
@@ -150,7 +149,7 @@ export default function Stage2ParadigmsRL() {
   return (
     <div className="space-y-5">
       {/* Top Bar: 3 Paradigm Switcher + Built-In Visual Example Presets */}
-      <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-4 py-3">
+      <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-4 py-3">
         <div className="flex flex-wrap items-center gap-1.5">
           {(
             [
@@ -168,7 +167,7 @@ export default function Stage2ParadigmsRL() {
               }}
               className={`rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors whitespace-nowrap cursor-pointer ${
                 paradigm === tab.id
-                  ? 'bg-blue-700 dark:bg-blue-500 text-white dark:text-slate-950'
+                  ? 'bg-blue-700 dark:bg-blue-600 text-white'
                   : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-slate-100'
               }`}
             >
@@ -204,28 +203,26 @@ export default function Stage2ParadigmsRL() {
         <div className="lg:col-span-8 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 sm:p-6 space-y-4">
           {paradigm === 'reinforcement' && (
             <>
-              <div className="flex flex-wrap items-center justify-between gap-2">
-                <div className="flex items-center gap-2">
+              <div className="space-y-2">
+                <div className="flex flex-wrap items-center justify-between gap-2">
                   <h2 className="font-display text-base font-bold text-slate-900 dark:text-slate-100">
                     4×4 Q-Learning Gridworld
                   </h2>
-                  <InfoPopover
-                    title="How the RL Agent Learns"
-                    content="The agent starts with zero knowledge (all Q = 0). Each move earns −0.2 step cost, +10 at the Goal flag, or −10 at a Hazard flame. Watch green policy arrows form as Q-values propagate backward from the Goal."
-                    align="left"
-                  />
+                  <div className="flex items-center gap-3 font-mono text-xs tabular-nums text-slate-600 dark:text-slate-300">
+                    <span>Episodes: {rlState.episodes}</span>
+                    <span aria-hidden="true">·</span>
+                    <span className="text-emerald-700 dark:text-emerald-400">
+                      Goals: {rlState.totalWins}
+                    </span>
+                    <span aria-hidden="true">·</span>
+                    <span className="text-rose-700 dark:text-rose-400">
+                      Hazards: {rlState.totalHazardHits}
+                    </span>
+                  </div>
                 </div>
-                <div className="flex items-center gap-3 font-mono text-xs tabular-nums text-slate-600 dark:text-slate-300">
-                  <span>Episodes: {rlState.episodes}</span>
-                  <span aria-hidden="true">·</span>
-                  <span className="text-emerald-700 dark:text-emerald-400">
-                    Goals: {rlState.totalWins}
-                  </span>
-                  <span aria-hidden="true">·</span>
-                  <span className="text-rose-700 dark:text-rose-400">
-                    Hazards: {rlState.totalHazardHits}
-                  </span>
-                </div>
+                <p className="text-xs leading-relaxed text-slate-600 dark:text-slate-400">
+                  The agent starts with zero knowledge (all Q = 0). Each move earns −0.2 step cost, +10 at the Goal flag, or −10 at a Hazard flame. Watch blue policy arrows form as Q-values propagate backward from the Goal.
+                </p>
               </div>
 
               {/* 4x4 Interactive Grid */}
@@ -333,20 +330,18 @@ export default function Stage2ParadigmsRL() {
 
           {paradigm === 'supervised' && (
             <div className="space-y-4">
-              <div className="flex items-center justify-between gap-2">
-                <div className="flex items-center gap-2">
+              <div className="space-y-1.5">
+                <div className="flex flex-wrap items-center justify-between gap-2">
                   <h2 className="font-display text-base font-bold text-slate-900 dark:text-slate-100">
                     Supervised Learning: Labeled Training Data (x → y)
                   </h2>
-                  <InfoPopover
-                    title="Supervised Feedback"
-                    content="Every training dot comes with a known answer key y (exam mark or Pass/Fail). Drag the Query Student slider to predict an unseen student's score and pass status."
-                    align="left"
-                  />
+                  <span className="font-mono text-xs tabular-nums text-blue-700 dark:text-blue-400 font-semibold">
+                    ŷ = {predictedMark.toFixed(1)}% · {predictedPass ? 'Pass' : 'Fail'}
+                  </span>
                 </div>
-                <span className="font-mono text-xs tabular-nums text-blue-700 dark:text-blue-400 font-semibold">
-                  ŷ = {predictedMark.toFixed(1)}% · {predictedPass ? 'Pass' : 'Fail'}
-                </span>
+                <p className="text-xs leading-relaxed text-slate-600 dark:text-slate-400">
+                  Every training dot comes with a known answer key y (exam mark or Pass/Fail). Drag the Query Student slider to predict an unseen student&apos;s score and pass status.
+                </p>
               </div>
 
               <svg
@@ -430,20 +425,18 @@ export default function Stage2ParadigmsRL() {
 
           {paradigm === 'unsupervised' && (
             <div className="space-y-4">
-              <div className="flex items-center justify-between gap-2">
-                <div className="flex items-center gap-2">
+              <div className="space-y-1.5">
+                <div className="flex flex-wrap items-center justify-between gap-2">
                   <h2 className="font-display text-base font-bold text-slate-900 dark:text-slate-100">
                     Unsupervised Learning: Unlabeled Pattern Discovery (x only)
                   </h2>
-                  <InfoPopover
-                    title="No Answer Key"
-                    content="Notice there are no target labels y. Toggle K = 2 or K = 3 to watch the model group identical unlabeled dots purely by geometric proximity."
-                    align="left"
-                  />
+                  <span className="font-mono text-xs text-emerald-700 dark:text-emerald-400 font-semibold">
+                    K = {clusterCount} Clusters Discovered
+                  </span>
                 </div>
-                <span className="font-mono text-xs text-emerald-700 dark:text-emerald-400 font-semibold">
-                  K = {clusterCount} Clusters Discovered
-                </span>
+                <p className="text-xs leading-relaxed text-slate-600 dark:text-slate-400">
+                  Notice there are no target labels y. Toggle K = 2 or K = 3 to watch the model group identical unlabeled dots purely by geometric proximity.
+                </p>
               </div>
 
               <svg
@@ -542,7 +535,7 @@ export default function Stage2ParadigmsRL() {
                   className={`inline-flex items-center justify-center gap-1.5 rounded-lg px-3 py-2 text-xs font-semibold transition-colors cursor-pointer ${
                     isAuto
                       ? 'bg-slate-900 dark:bg-slate-100 text-white dark:text-slate-900'
-                      : 'bg-blue-700 dark:bg-blue-500 text-white dark:text-slate-950 hover:bg-blue-800'
+                      : 'bg-blue-700 dark:bg-blue-600 text-white hover:bg-blue-800 dark:hover:bg-blue-500'
                   }`}
                 >
                   <Play className="h-3.5 w-3.5" />
@@ -566,17 +559,12 @@ export default function Stage2ParadigmsRL() {
                 </button>
               </div>
 
-              {/* Clean Sliders with (?) Popovers */}
+              {/* Parameter Sliders with Inline Explanations */}
               <div className="space-y-3 pt-2 border-t border-slate-100 dark:border-slate-800">
-                <div className="space-y-1">
+                <div className="rounded-xl border border-slate-100 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-950/50 p-3 space-y-1.5">
                   <div className="flex items-center justify-between text-xs">
-                    <span className="inline-flex items-center gap-1.5 font-medium text-slate-700 dark:text-slate-300">
+                    <span className="font-medium text-slate-700 dark:text-slate-300">
                       Exploration (ε)
-                      <InfoPopover
-                        title="Exploration Rate (ε)"
-                        content="Probability of taking a random move instead of the best known arrow. Higher ε discovers shortcuts; lower ε exploits what is already learned."
-                        align="right"
-                      />
                     </span>
                     <span className="font-mono tabular-nums font-semibold text-blue-700 dark:text-blue-400">
                       {(epsilon * 100).toFixed(0)}%
@@ -589,18 +577,17 @@ export default function Stage2ParadigmsRL() {
                     step={0.05}
                     value={epsilon}
                     onChange={(e) => setEpsilon(Number(e.target.value))}
+                    className="ml-slider w-full bg-slate-200 dark:bg-slate-700"
                   />
+                  <p className="text-[11px] leading-relaxed text-slate-500 dark:text-slate-400">
+                    Probability of trying a random move instead of the best known arrow to discover shortcuts.
+                  </p>
                 </div>
 
-                <div className="space-y-1">
+                <div className="rounded-xl border border-slate-100 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-950/50 p-3 space-y-1.5">
                   <div className="flex items-center justify-between text-xs">
-                    <span className="inline-flex items-center gap-1.5 font-medium text-slate-700 dark:text-slate-300">
+                    <span className="font-medium text-slate-700 dark:text-slate-300">
                       Discount Factor (γ)
-                      <InfoPopover
-                        title="Future Discount (γ)"
-                        content="Controls how far ahead the agent plans. γ near 0 cares only about immediate step rewards; γ = 0.9 propagates the +10 Goal back across the entire maze."
-                        align="right"
-                      />
                     </span>
                     <span className="font-mono tabular-nums font-semibold text-blue-700 dark:text-blue-400">
                       {gamma.toFixed(2)}
@@ -613,18 +600,17 @@ export default function Stage2ParadigmsRL() {
                     step={0.02}
                     value={gamma}
                     onChange={(e) => setGamma(Number(e.target.value))}
+                    className="ml-slider w-full bg-slate-200 dark:bg-slate-700"
                   />
+                  <p className="text-[11px] leading-relaxed text-slate-500 dark:text-slate-400">
+                    How far ahead the agent plans: γ near 0 is short-sighted; γ = 0.9 propagates the +10 Goal back across the maze.
+                  </p>
                 </div>
 
-                <div className="space-y-1">
+                <div className="rounded-xl border border-slate-100 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-950/50 p-3 space-y-1.5">
                   <div className="flex items-center justify-between text-xs">
-                    <span className="inline-flex items-center gap-1.5 font-medium text-slate-700 dark:text-slate-300">
+                    <span className="font-medium text-slate-700 dark:text-slate-300">
                       Learning Rate (α)
-                      <InfoPopover
-                        title="Q-Update Rate (α)"
-                        content="How aggressively new reward feedback overwrites old Q(s, a) estimates."
-                        align="right"
-                      />
                     </span>
                     <span className="font-mono tabular-nums font-semibold text-blue-700 dark:text-blue-400">
                       {alpha.toFixed(2)}
@@ -637,7 +623,11 @@ export default function Stage2ParadigmsRL() {
                     step={0.05}
                     value={alpha}
                     onChange={(e) => setAlpha(Number(e.target.value))}
+                    className="ml-slider w-full bg-slate-200 dark:bg-slate-700"
                   />
+                  <p className="text-[11px] leading-relaxed text-slate-500 dark:text-slate-400">
+                    Controls how aggressively new reward feedback overwrites previous Q(s, a) estimates.
+                  </p>
                 </div>
               </div>
             </div>
@@ -659,6 +649,7 @@ export default function Stage2ParadigmsRL() {
                   step={0.1}
                   value={queryHours}
                   onChange={(e) => setQueryHours(Number(e.target.value))}
+                  className="ml-slider w-full bg-slate-200 dark:bg-slate-700"
                 />
               </div>
               <div className="rounded-xl bg-slate-50 dark:bg-slate-950 p-3.5 text-xs space-y-1 border border-slate-100 dark:border-slate-800">
@@ -683,7 +674,7 @@ export default function Stage2ParadigmsRL() {
                     onClick={() => setClusterCount(k)}
                     className={`rounded-lg py-2 text-xs font-semibold transition-colors cursor-pointer ${
                       clusterCount === k
-                        ? 'bg-blue-700 dark:bg-blue-500 text-white dark:text-slate-950'
+                        ? 'bg-blue-700 dark:bg-blue-600 text-white'
                         : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300'
                     }`}
                   >

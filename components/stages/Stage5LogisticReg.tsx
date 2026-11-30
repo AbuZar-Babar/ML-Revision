@@ -229,7 +229,7 @@ export default function Stage5LogisticReg() {
       />
 
       {/* Mode & Outlier Controls */}
-      <div className="grid gap-4 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 lg:grid-cols-12 items-center">
+      <div className="grid gap-4 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 lg:grid-cols-12 items-center">
         <div className="lg:col-span-4 flex flex-wrap items-center gap-2">
           <div className="inline-flex rounded-lg bg-slate-100 dark:bg-slate-800 p-1">
             <button
@@ -248,7 +248,7 @@ export default function Stage5LogisticReg() {
               onClick={() => setModelType('sigmoid')}
               className={`rounded-md px-3 py-1.5 text-xs font-medium transition-colors cursor-pointer ${
                 modelType === 'sigmoid'
-                  ? 'bg-white dark:bg-slate-700 text-sky-700 dark:text-sky-300 shadow-xs font-semibold'
+                  ? 'bg-white dark:bg-slate-700 text-blue-700 dark:text-blue-300 shadow-xs font-semibold'
                   : 'text-slate-600 dark:text-slate-400'
               }`}
             >
@@ -261,7 +261,7 @@ export default function Stage5LogisticReg() {
               type="checkbox"
               checked={showBothOverlay}
               onChange={(e) => setShowBothOverlay(e.target.checked)}
-              className="rounded border-slate-300 text-sky-600"
+              className="rounded border-slate-300 text-blue-700"
             />
             Compare both
           </label>
@@ -292,7 +292,7 @@ export default function Stage5LogisticReg() {
             <span className="font-medium text-slate-700 dark:text-slate-300">
               Decision Threshold
             </span>
-            <span className="font-mono font-semibold tabular-nums text-sky-700 dark:text-sky-400">
+            <span className="font-mono font-semibold tabular-nums text-blue-700 dark:text-blue-400">
               {threshold.toFixed(2)}
             </span>
           </div>
@@ -322,7 +322,7 @@ export default function Stage5LogisticReg() {
       {/* Main Two-Zone Canvas + Live Confusion Matrix */}
       <div className="grid gap-6 lg:grid-cols-12 items-start">
         {/* Left Zone (65%): 1D Pass/Fail Plot with Sigmoid & Outlier Breakdown */}
-        <div className="lg:col-span-8 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5">
+        <div className="lg:col-span-8 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5">
           <div className="flex flex-wrap items-baseline justify-between gap-2 pb-3 border-b border-slate-100 dark:border-slate-800">
             <div>
               <h3 className="font-display text-base font-semibold text-slate-900 dark:text-slate-100">
@@ -480,7 +480,7 @@ export default function Stage5LogisticReg() {
                 <path
                   d={sigmoidPath}
                   fill="none"
-                  stroke="#0284C7"
+                  stroke="#1D4ED8"
                   strokeWidth={
                     modelType === 'sigmoid' || highlightKey === 'curve'
                       ? 3.2
@@ -514,7 +514,7 @@ export default function Stage5LogisticReg() {
                         cx={cx}
                         cy={cy}
                         r={5.5}
-                        fill="#0284C7"
+                        fill="#1D4ED8"
                         stroke="#ffffff"
                         strokeWidth="1.6"
                       />
@@ -601,7 +601,7 @@ export default function Stage5LogisticReg() {
 
         {/* Right Zone (35%): Live 2x2 Confusion Matrix & Metrics */}
         <div className="lg:col-span-4 space-y-4">
-          <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5">
+          <div className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5">
             <div className="flex items-baseline justify-between">
               <h3 className="font-display text-base font-semibold text-slate-900 dark:text-slate-100">
                 Live 2×2 Confusion Matrix
@@ -677,7 +677,7 @@ export default function Stage5LogisticReg() {
                 <div className="font-sans text-[11px] text-slate-500 dark:text-slate-400">
                   Precision
                 </div>
-                <div className="text-base font-bold text-sky-700 dark:text-sky-400">
+                <div className="text-base font-bold text-blue-700 dark:text-blue-400">
                   {(cm.precision * 100).toFixed(0)}%
                 </div>
               </div>
@@ -692,7 +692,7 @@ export default function Stage5LogisticReg() {
             </div>
           </div>
 
-          <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 text-xs leading-relaxed text-slate-600 dark:text-slate-400">
+          <div className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 text-xs leading-relaxed text-slate-600 dark:text-slate-400">
             <strong className="text-slate-900 dark:text-slate-100">
               Try This:
             </strong>{' '}

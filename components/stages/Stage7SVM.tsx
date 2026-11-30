@@ -136,7 +136,7 @@ export default function Stage7SVM() {
     <div className="space-y-6">
       <div className="grid gap-6 lg:grid-cols-12 items-start">
         {/* Left 65%: Interactive SVM Street / Kernel Canvas */}
-        <div className="lg:col-span-8 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5">
+        <div className="lg:col-span-8 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5">
           <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
             <div>
               <h2 className="font-display text-base font-bold text-slate-900 dark:text-slate-100">
@@ -302,7 +302,7 @@ export default function Stage7SVM() {
 
         {/* Right 35%: SVM Controls & Live Readouts */}
         <div className="lg:col-span-4 space-y-5">
-          <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 space-y-5">
+          <div className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 space-y-5">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2 text-xs font-semibold text-slate-900 dark:text-slate-100">
                 <Sliders className="h-3.5 w-3.5 text-blue-700 dark:text-blue-400" />

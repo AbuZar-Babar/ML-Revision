@@ -286,7 +286,7 @@ export default function Stage4LinearReg() {
       />
 
       {/* Controls Bar */}
-      <div className="grid gap-4 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 md:grid-cols-12 items-center">
+      <div className="grid gap-4 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 md:grid-cols-12 items-center">
         <div className="md:col-span-4 space-y-1">
           <div className="flex justify-between text-xs">
             <span className="font-medium text-slate-700 dark:text-slate-300">
@@ -296,7 +296,7 @@ export default function Stage4LinearReg() {
               className={`font-mono font-semibold tabular-nums ${
                 learningRate >= 0.03
                   ? 'text-rose-600 dark:text-rose-400'
-                  : 'text-sky-700 dark:text-sky-400'
+                  : 'text-blue-700 dark:text-blue-400'
               }`}
             >
               {learningRate.toFixed(3)} {learningRate >= 0.03 ? '(Unstable!)' : ''}
@@ -338,7 +338,7 @@ export default function Stage4LinearReg() {
             type="button"
             onClick={() => handleRunGD()}
             disabled={isRunning}
-            className="inline-flex items-center gap-1.5 rounded-lg bg-sky-700 dark:bg-sky-500 px-3.5 py-2 text-xs font-medium text-white dark:text-slate-950 hover:bg-sky-800 dark:hover:bg-sky-400 disabled:opacity-50 transition-colors cursor-pointer"
+            className="inline-flex items-center gap-1.5 rounded-lg bg-blue-700 dark:bg-blue-600 px-3.5 py-2 text-xs font-medium text-white hover:bg-blue-800 dark:hover:bg-blue-500 disabled:opacity-50 transition-colors cursor-pointer"
           >
             <Play className="h-3.5 w-3.5 fill-current" />
             Run GD
@@ -380,7 +380,7 @@ export default function Stage4LinearReg() {
       </div>
 
       {diverged && (
-        <div className="flex items-center justify-between gap-4 rounded-xl border border-rose-300 dark:border-rose-800 bg-rose-50 dark:bg-rose-950/40 px-4 py-3 text-sm text-rose-800 dark:text-rose-200">
+        <div className="flex items-center justify-between gap-4 rounded-2xl border border-rose-300 dark:border-rose-800 bg-rose-50 dark:bg-rose-950/40 px-4 py-3 text-sm text-rose-800 dark:text-rose-200">
           <div className="flex items-center gap-2.5">
             <AlertTriangle className="h-4 w-4 shrink-0 text-rose-600 dark:text-rose-400" />
             <span>
@@ -395,7 +395,7 @@ export default function Stage4LinearReg() {
       {/* Dual Synchronized Plots: Draggable Data Scatter + Companion Loss Parabola */}
       <div className="grid gap-6 lg:grid-cols-12 items-stretch">
         {/* Left: Draggable Scatter Plot */}
-        <div className="lg:col-span-7 flex flex-col rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5">
+        <div className="lg:col-span-7 flex flex-col rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5">
           <div className="flex items-baseline justify-between gap-2 pb-3 border-b border-slate-100 dark:border-slate-800">
             <div>
               <h3 className="font-display text-base font-semibold text-slate-900 dark:text-slate-100">
@@ -490,7 +490,7 @@ export default function Stage4LinearReg() {
                 y1={Math.max(10, Math.min(290, toPlotY(b)))}
                 x2={toPlotX(10)}
                 y2={Math.max(10, Math.min(290, toPlotY(w * 10 + b)))}
-                stroke={diverged ? '#DC2626' : '#0284C7'}
+                stroke={diverged ? '#DC2626' : '#1D4ED8'}
                 strokeWidth="3"
               />
 
@@ -520,7 +520,7 @@ export default function Stage4LinearReg() {
                   cx={toPlotX(p.x)}
                   cy={toPlotY(p.y)}
                   r={draggingId === p.id ? 8.5 : 6.5}
-                  fill="#0284C7"
+                  fill="#1D4ED8"
                   stroke="#ffffff"
                   strokeWidth="2"
                   className="cursor-grab active:cursor-grabbing"
@@ -544,7 +544,7 @@ export default function Stage4LinearReg() {
 
             <div className="mt-3 flex flex-wrap items-center gap-4 text-xs text-slate-600 dark:text-slate-400">
               <span className="inline-flex items-center gap-1.5">
-                <span className="h-2.5 w-2.5 rounded-full bg-sky-600" />
+                <span className="h-2.5 w-2.5 rounded-full bg-blue-700" />
                 Train Set (Draggable)
               </span>
               {showTestSplit && (
@@ -562,7 +562,7 @@ export default function Stage4LinearReg() {
         </div>
 
         {/* Right: Companion 2D Loss Curve (Parabola / Bowl) */}
-        <div className="lg:col-span-5 flex flex-col rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5">
+        <div className="lg:col-span-5 flex flex-col rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5">
           <div className="pb-3 border-b border-slate-100 dark:border-slate-800">
             <h3 className="font-display text-base font-semibold text-slate-900 dark:text-slate-100">
               2D Loss Landscape J(w)
@@ -616,7 +616,7 @@ export default function Stage4LinearReg() {
               <path
                 d={bowlPath}
                 fill="none"
-                stroke="#0284C7"
+                stroke="#1D4ED8"
                 strokeWidth="2.5"
               />
 

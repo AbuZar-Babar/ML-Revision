@@ -245,13 +245,13 @@ export default function Stage1Intro() {
   return (
     <div className="space-y-6">
       {/* Control strip */}
-      <div className="flex flex-wrap items-center justify-between gap-4 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-5 py-3.5">
+      <div className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-5 py-3.5">
         <div className="flex flex-wrap items-center gap-3">
           <button
             type="button"
             onClick={handleAddEdgeCase}
             disabled={edgeIndex >= EDGE_CASE_QUEUE.length}
-            className="inline-flex items-center gap-2 rounded-lg bg-sky-700 dark:bg-sky-500 px-4 py-2 text-sm font-medium text-white dark:text-slate-950 hover:bg-sky-800 dark:hover:bg-sky-400 disabled:opacity-45 disabled:pointer-events-none transition-colors cursor-pointer"
+            className="inline-flex items-center gap-2 rounded-lg bg-blue-700 dark:bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-800 dark:hover:bg-blue-500 disabled:opacity-45 disabled:pointer-events-none transition-colors cursor-pointer"
           >
             <PlusCircle className="h-4 w-4" />
             Add Edge Case ({edgeIndex}/{EDGE_CASE_QUEUE.length})
@@ -292,7 +292,7 @@ export default function Stage1Intro() {
       <div className="grid gap-6 lg:grid-cols-2 items-stretch">
         {/* Left Panel: Traditional Hardcoded If/Else */}
         <div
-          className={`flex flex-col rounded-xl border bg-white dark:bg-slate-900 p-5 transition-colors ${
+          className={`flex flex-col rounded-2xl border bg-white dark:bg-slate-900 p-5 transition-colors ${
             hasFailures
               ? 'border-rose-400 dark:border-rose-500/70'
               : 'border-slate-200 dark:border-slate-800'
@@ -330,7 +330,7 @@ export default function Stage1Intro() {
               className={`mt-1 rounded px-2 py-0.5 transition-colors ${
                 hasFailures
                   ? 'bg-rose-500/20 text-rose-200 ring-1 ring-rose-500/60'
-                  : 'text-sky-300'
+                  : 'text-blue-300'
               }`}
             >
               &nbsp;&nbsp;if redness &gt;= 55:
@@ -342,7 +342,7 @@ export default function Stage1Intro() {
               className={`rounded px-2 py-0.5 transition-colors ${
                 hasFailures
                   ? 'bg-rose-500/20 text-rose-200 ring-1 ring-rose-500/60'
-                  : 'text-sky-300'
+                  : 'text-blue-300'
               }`}
             >
               &nbsp;&nbsp;else:
@@ -403,7 +403,7 @@ export default function Stage1Intro() {
         </div>
 
         {/* Right Panel: Data-Driven ML Feature Space */}
-        <div className="flex flex-col rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5">
+        <div className="flex flex-col rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5">
           <div className="flex items-baseline justify-between gap-2 pb-3 border-b border-slate-100 dark:border-slate-800">
             <div>
               <h3 className="font-display text-base font-semibold text-slate-900 dark:text-slate-100">
@@ -414,7 +414,7 @@ export default function Stage1Intro() {
               </p>
             </div>
             <div className="text-right font-mono tabular-nums">
-              <div className="text-lg font-bold text-sky-700 dark:text-sky-400">
+              <div className="text-lg font-bold text-blue-700 dark:text-blue-400">
                 {evalStats.mlAccuracy.toFixed(0)}%
               </div>
               <div className="text-[11px] text-slate-500 dark:text-slate-400">
@@ -510,18 +510,18 @@ export default function Stage1Intro() {
                 if/else cutoff (redness = 55%)
               </text>
 
-              {/* Learned ML decision boundary (solid azure) */}
+              {/* Learned ML decision boundary */}
               <line
                 x1={boundaryLine.x1}
                 y1={boundaryLine.y1}
                 x2={boundaryLine.x2}
                 y2={boundaryLine.y2}
-                stroke="#0284C7"
+                stroke="#1D4ED8"
                 strokeWidth="3"
                 className="transition-all duration-300"
               />
 
-              {/* Data points: Apple = Azure Circle, Citrus = Amber Diamond */}
+              {/* Data points: Apple = Cobalt Circle, Citrus = Amber Diamond */}
               {fruits.map((f) => {
                 const cx = toSvgX(f.weight);
                 const cy = toSvgY(f.redness);
@@ -545,7 +545,7 @@ export default function Stage1Intro() {
                         cx={cx}
                         cy={cy}
                         r={f.isEdgeCase ? 7 : 5.5}
-                        fill="#0284C7"
+                        fill="#1D4ED8"
                         stroke="#ffffff"
                         strokeWidth="1.8"
                       />
@@ -577,7 +577,7 @@ export default function Stage1Intro() {
             {/* Clean unboxed legend */}
             <div className="mt-3 flex flex-wrap items-center gap-4 text-xs text-slate-600 dark:text-slate-400">
               <span className="inline-flex items-center gap-1.5">
-                <span className="h-2.5 w-2.5 rounded-full bg-sky-600" />
+                <span className="h-2.5 w-2.5 rounded-full bg-blue-700" />
                 Apple (Circle)
               </span>
               <span className="inline-flex items-center gap-1.5">
@@ -585,7 +585,7 @@ export default function Stage1Intro() {
                 Citrus (Diamond)
               </span>
               <span className="inline-flex items-center gap-1.5">
-                <span className="h-0.5 w-4 bg-sky-600" />
+                <span className="h-0.5 w-4 bg-blue-700" />
                 Learned ML Boundary
               </span>
               <span className="inline-flex items-center gap-1.5">

@@ -4,6 +4,7 @@ import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { AlertTriangle, RotateCcw, Split } from 'lucide-react';
 import { useApp } from '@/context/AppContext';
 import LiveEquation from '@/components/common/LiveEquation';
+import TabStrip from '@/components/common/TabStrip';
 import {
   DecisionTreeNode,
   buildDecisionTree,
@@ -186,32 +187,17 @@ export default function Stage6NonLinear() {
   return (
     <div className="space-y-5">
       {/* Top Algorithm & Challenge Controls */}
-      <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-5 py-3.5">
+      <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-5 py-3.5">
         <div className="flex flex-wrap items-center gap-3">
-          <div className="inline-flex rounded-lg bg-slate-100 dark:bg-slate-800 p-1">
-            <button
-              type="button"
-              onClick={() => setSubAlgo('knn')}
-              className={`rounded-md px-3.5 py-1.5 text-xs font-medium transition-colors cursor-pointer ${
-                subAlgo === 'knn'
-                  ? 'bg-white dark:bg-slate-700 text-sky-700 dark:text-sky-300 shadow-xs font-semibold'
-                  : 'text-slate-600 dark:text-slate-400'
-              }`}
-            >
-              K-Nearest Neighbors (KNN)
-            </button>
-            <button
-              type="button"
-              onClick={() => setSubAlgo('tree')}
-              className={`rounded-md px-3.5 py-1.5 text-xs font-medium transition-colors cursor-pointer ${
-                subAlgo === 'tree'
-                  ? 'bg-white dark:bg-slate-700 text-sky-700 dark:text-sky-300 shadow-xs font-semibold'
-                  : 'text-slate-600 dark:text-slate-400'
-              }`}
-            >
-              Decision Tree (Orthogonal Cuts)
-            </button>
-          </div>
+          <TabStrip
+            label="Non-Linear Algorithm Selector"
+            activeId={subAlgo}
+            onChange={(id) => setSubAlgo(id)}
+            tabs={[
+              { id: 'knn', label: 'K-Nearest Neighbors (KNN)' },
+              { id: 'tree', label: 'Decision Tree (Orthogonal Cuts)' },
+            ]}
+          />
 
           <button
             type="button"
@@ -253,7 +239,7 @@ export default function Stage6NonLinear() {
       </div>
 
       {tryLinear && (
-        <div className="flex items-center gap-2.5 rounded-xl border border-rose-300 dark:border-rose-800 bg-rose-50 dark:bg-rose-950/40 px-4 py-3 text-sm text-rose-800 dark:text-rose-200">
+        <div className="flex items-center gap-2.5 rounded-2xl border border-rose-300 dark:border-rose-800 bg-rose-50 dark:bg-rose-950/40 px-4 py-3 text-sm text-rose-800 dark:text-rose-200">
           <AlertTriangle className="h-4 w-4 shrink-0 text-rose-600 dark:text-rose-400" />
           <span>
             <strong>Linear Classifier Failure ({linearStats.toFixed(0)}% Train Accuracy):</strong>{' '}
@@ -338,7 +324,7 @@ export default function Stage6NonLinear() {
       {subAlgo === 'knn' && (
         <div className="grid gap-6 lg:grid-cols-12 items-start">
           {/* Left: Interactive 2D KNN Heatmap + Draggable Query Marker */}
-          <div className="lg:col-span-7 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5">
+          <div className="lg:col-span-7 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5">
             <div className="flex items-baseline justify-between pb-3 border-b border-slate-100 dark:border-slate-800">
               <div>
                 <h3 className="font-display text-base font-semibold text-slate-900 dark:text-slate-100">
@@ -372,7 +358,7 @@ export default function Stage6NonLinear() {
                       y={toY(cell.y + 10 / 28)}
                       width={stepPx + 0.5}
                       height={stepPx + 0.5}
-                      fill={cell.pred === 0 ? '#0284C7' : '#DC2626'}
+                      fill={cell.pred === 0 ? '#1D4ED8' : '#DC2626'}
                       opacity={0.14}
                     />
                   );
@@ -397,9 +383,9 @@ export default function Stage6NonLinear() {
                   cx={toX(queryPt.x)}
                   cy={toY(queryPt.y)}
                   r={scaleLen(knnEval.radius)}
-                  fill={knnEval.prediction === 0 ? '#0284C7' : '#DC2626'}
+                  fill={knnEval.prediction === 0 ? '#1D4ED8' : '#DC2626'}
                   fillOpacity={0.12}
-                  stroke={knnEval.prediction === 0 ? '#0284C7' : '#DC2626'}
+                  stroke={knnEval.prediction === 0 ? '#1D4ED8' : '#DC2626'}
                   strokeWidth="2"
                   strokeDasharray="4 3"
                   className="transition-all duration-150"
@@ -413,7 +399,7 @@ export default function Stage6NonLinear() {
                     y1={toY(queryPt.y)}
                     x2={toX(n.x)}
                     y2={toY(n.y)}
-                    stroke={n.label === 0 ? '#0284C7' : '#DC2626'}
+                    stroke={n.label === 0 ? '#1D4ED8' : '#DC2626'}
                     strokeWidth="1.5"
                     opacity={0.75}
                   />
@@ -431,7 +417,7 @@ export default function Stage6NonLinear() {
                           cy + 6
                         } ${cx - 6},${cy}`}
                         fill="#FFFFFF"
-                        stroke={p.label === 0 ? '#0284C7' : '#DC2626'}
+                        stroke={p.label === 0 ? '#1D4ED8' : '#DC2626'}
                         strokeWidth="2.2"
                       />
                     );
@@ -446,7 +432,7 @@ export default function Stage6NonLinear() {
                       cx={toX(p.x)}
                       cy={toY(p.y)}
                       r={isNeighbor ? 6.5 : 4.8}
-                      fill={p.label === 0 ? '#0284C7' : '#DC2626'}
+                      fill={p.label === 0 ? '#1D4ED8' : '#DC2626'}
                       stroke={isNeighbor ? '#FBBF24' : '#ffffff'}
                       strokeWidth={isNeighbor ? 2.5 : 1.3}
                     />
@@ -484,13 +470,13 @@ export default function Stage6NonLinear() {
 
           {/* Right: K Slider, Ballot Box & Train vs Test Overfitting Panel */}
           <div className="lg:col-span-5 space-y-4">
-            <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 space-y-4">
+            <div className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 space-y-4">
               <div className="space-y-1.5">
                 <div className="flex justify-between text-xs">
                   <span className="font-semibold text-slate-800 dark:text-slate-200">
                     Neighbors (k)
                   </span>
-                  <span className="font-mono font-bold tabular-nums text-sky-700 dark:text-sky-400">
+                  <span className="font-mono font-bold tabular-nums text-blue-700 dark:text-blue-400">
                     k = {k} {k === 1 ? '(Jagged / Overfit)' : k >= 9 ? '(Smooth)' : '(Balanced)'}
                   </span>
                 </div>
@@ -518,7 +504,7 @@ export default function Stage6NonLinear() {
                 <div className="mt-3 space-y-2.5">
                   <div>
                     <div className="flex justify-between text-xs font-mono tabular-nums mb-1">
-                      <span className="text-sky-700 dark:text-sky-400 font-semibold">
+                      <span className="text-blue-700 dark:text-blue-400 font-semibold">
                         Class A (Upper Moon)
                       </span>
                       <span>
@@ -527,7 +513,7 @@ export default function Stage6NonLinear() {
                     </div>
                     <div className="h-2.5 w-full rounded-full bg-slate-200 dark:bg-slate-700 overflow-hidden">
                       <div
-                        className="h-full bg-sky-600 transition-all duration-150"
+                        className="h-full bg-blue-700 transition-all duration-150"
                         style={{ width: `${(knnEval.votes0 / k) * 100}%` }}
                       />
                     </div>
@@ -588,13 +574,13 @@ export default function Stage6NonLinear() {
       {subAlgo === 'tree' && (
         <div className="space-y-4">
           {/* Depth Slider + Train/Test Readout Bar */}
-          <div className="grid gap-4 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 md:grid-cols-12 items-center">
+          <div className="grid gap-4 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 md:grid-cols-12 items-center">
             <div className="md:col-span-6 space-y-1">
               <div className="flex justify-between text-xs">
                 <span className="font-semibold text-slate-800 dark:text-slate-200">
                   Tree Depth (max_depth)
                 </span>
-                <span className="font-mono font-bold tabular-nums text-sky-700 dark:text-sky-400">
+                <span className="font-mono font-bold tabular-nums text-blue-700 dark:text-blue-400">
                   max_depth = {maxDepth} ({treeLeaves.length} leaf boxes)
                 </span>
               </div>
@@ -640,7 +626,7 @@ export default function Stage6NonLinear() {
           {/* Synchronized Dual View: 2D Rectangular Plane (Left) + SVG Tree Graph (Right) */}
           <div className="grid gap-6 lg:grid-cols-12 items-stretch">
             {/* Left: 2D Orthogonal Rectangular Partitions */}
-            <div className="lg:col-span-6 flex flex-col rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5">
+            <div className="lg:col-span-6 flex flex-col rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5">
               <div className="pb-3 border-b border-slate-100 dark:border-slate-800">
                 <h3 className="font-display text-base font-semibold text-slate-900 dark:text-slate-100">
                   2D Orthogonal Space Slicing
@@ -669,7 +655,7 @@ export default function Stage6NonLinear() {
                         y={ry}
                         width={rw}
                         height={rh}
-                        fill={leaf.prediction === 0 ? '#0284C7' : '#DC2626'}
+                        fill={leaf.prediction === 0 ? '#1D4ED8' : '#DC2626'}
                         fillOpacity={isSelected ? 0.34 : 0.14}
                         stroke={isSelected ? '#D97706' : '#64748B'}
                         strokeWidth={isSelected ? 3 : 1}
@@ -725,7 +711,7 @@ export default function Stage6NonLinear() {
                             cy + 5.5
                           } ${cx - 5.5},${cy}`}
                           fill="#FFFFFF"
-                          stroke={p.label === 0 ? '#0284C7' : '#DC2626'}
+                          stroke={p.label === 0 ? '#1D4ED8' : '#DC2626'}
                           strokeWidth="2"
                         />
                       );
@@ -738,7 +724,7 @@ export default function Stage6NonLinear() {
                       cx={toX(p.x)}
                       cy={toY(p.y)}
                       r={4.5}
-                      fill={p.label === 0 ? '#0284C7' : '#DC2626'}
+                      fill={p.label === 0 ? '#1D4ED8' : '#DC2626'}
                       stroke="#ffffff"
                       strokeWidth="1.2"
                       className="pointer-events-none"
@@ -749,7 +735,7 @@ export default function Stage6NonLinear() {
             </div>
 
             {/* Right: Synchronized Interactive SVG Branching Tree */}
-            <div className="lg:col-span-6 flex flex-col rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5">
+            <div className="lg:col-span-6 flex flex-col rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5">
               <div className="pb-3 border-b border-slate-100 dark:border-slate-800">
                 <h3 className="font-display text-base font-semibold text-slate-900 dark:text-slate-100">
                   Interactive Decision Tree Graph (Click Any Node)
@@ -799,14 +785,14 @@ export default function Stage6NonLinear() {
                     const boxW = node.depth >= 3 ? 52 : 76;
                     const fillColor = node.isLeaf
                       ? node.prediction === 0
-                        ? '#E0F2FE'
+                        ? '#DBEAFE'
                         : '#FFE4E6'
                       : '#FFFFFF';
                     const strokeColor = isSelected
                       ? '#D97706'
                       : node.isLeaf
                       ? node.prediction === 0
-                        ? '#0284C7'
+                        ? '#1D4ED8'
                         : '#DC2626'
                       : '#94A3B8';
 

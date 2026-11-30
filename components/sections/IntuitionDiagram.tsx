@@ -26,7 +26,7 @@ export default function IntuitionDiagram({ stageId }: IntuitionDiagramProps) {
   const [replayNonce, setReplayNonce] = useState(0);
 
   return (
-    <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/80 dark:bg-slate-950/70 p-4">
+    <div className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-slate-50/80 dark:bg-slate-950/70 p-4">
       <div className="flex items-center justify-between gap-2 pb-2.5 mb-2 border-b border-slate-200/80 dark:border-slate-800">
         <span className="text-xs font-semibold text-slate-700 dark:text-slate-300">
           Animated Visual Intuition
@@ -67,7 +67,12 @@ export default function IntuitionDiagram({ stageId }: IntuitionDiagramProps) {
 /* Stage 1: Hardcoded gate failing on Yellow Apple vs Adaptive ML Boundary */
 function Stage1IdeaSvg() {
   return (
-    <svg viewBox="0 0 420 190" className="w-full h-auto">
+    <svg
+      viewBox="0 0 420 190"
+      className="w-full h-auto"
+      role="img"
+      aria-label="Comparison between brittle if-else rule failing on a yellow apple and adaptive data-driven ML boundary"
+    >
       {/* Left box: Rigid Rule */}
       <rect
         x={12}
@@ -103,8 +108,8 @@ function Stage1IdeaSvg() {
       >
         redness ≥ 55%
       </text>
-      <circle cx={60} cy={65} r={6} fill="#0284C7" />
-      <circle cx={96} cy={58} r={6} fill="#0284C7" />
+      <circle cx={60} cy={65} r={6} fill="#1D4ED8" />
+      <circle cx={96} cy={58} r={6} fill="#1D4ED8" />
       <polygon points="55,134 61,140 55,146 49,140" fill="#D97706" />
       <polygon points="92,142 98,148 92,154 86,148" fill="#D97706" />
       {/* Yellow Apple outlier drops below fixed line and triggers error ring */}
@@ -113,7 +118,7 @@ function Stage1IdeaSvg() {
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.7, delay: 0.4, ease: [0.16, 1, 0.3, 1] }}
       >
-        <circle cx={150} cy={132} r={7} fill="#EAB308" stroke="#0284C7" strokeWidth="2" />
+        <circle cx={150} cy={132} r={7} fill="#EAB308" stroke="#1D4ED8" strokeWidth="2" />
         <motion.circle
           cx={150}
           cy={132}
@@ -148,12 +153,12 @@ function Stage1IdeaSvg() {
         x={317}
         y={36}
         textAnchor="middle"
-        className="fill-sky-700 dark:fill-sky-400 text-[10px] font-mono font-semibold"
+        className="fill-blue-700 dark:fill-blue-400 text-[10px] font-mono font-semibold"
       >
         Data-Driven ML Boundary
       </text>
-      <circle cx={340} cy={65} r={6} fill="#0284C7" />
-      <circle cx={366} cy={58} r={6} fill="#0284C7" />
+      <circle cx={340} cy={65} r={6} fill="#1D4ED8" />
+      <circle cx={366} cy={58} r={6} fill="#1D4ED8" />
       <polygon points="265,134 271,140 265,146 259,140" fill="#D97706" />
       <polygon points="282,110 288,116 282,122 276,116" fill="#D97706" />
       {/* Boundary rotates smoothly to include Yellow Apple */}
@@ -162,7 +167,7 @@ function Stage1IdeaSvg() {
         y1={46}
         x2={314}
         y2={164}
-        stroke="#0284C7"
+        stroke="#1D4ED8"
         strokeWidth="2.8"
         strokeLinecap="round"
         initial={{ rotate: 68 }}
@@ -175,7 +180,7 @@ function Stage1IdeaSvg() {
         cy={132}
         r={7}
         fill="#EAB308"
-        stroke="#0284C7"
+        stroke="#1D4ED8"
         strokeWidth="2"
         initial={{ opacity: 0, scale: 0.4 }}
         animate={{ opacity: 1, scale: 1 }}
@@ -196,14 +201,19 @@ function Stage1IdeaSvg() {
 /* Stage 2: Animated 4-step Feedback Wheel (Guess -> Loss -> Gradient -> Nudge) */
 function Stage2IdeaSvg() {
   const nodes = [
-    { x: 210, y: 34, label: '1. Guess', sub: 'ŷ = wx + b', color: '#0284C7' },
+    { x: 210, y: 34, label: '1. Guess', sub: 'ŷ = wx + b', color: '#1D4ED8' },
     { x: 348, y: 98, label: '2. Loss', sub: 'Measure MSE', color: '#DC2626' },
     { x: 210, y: 160, label: '3. Gradient', sub: 'Find downhill', color: '#D97706' },
     { x: 72, y: 98, label: '4. Nudge', sub: 'Turn w & b', color: '#059669' },
   ];
 
   return (
-    <svg viewBox="0 0 420 194" className="w-full h-auto">
+    <svg
+      viewBox="0 0 420 194"
+      className="w-full h-auto"
+      role="img"
+      aria-label="Four-step machine learning training loop: Guess, Loss, Gradient, and Nudge"
+    >
       {/* Orbital loop ellipse */}
       <ellipse
         cx={210}
@@ -217,8 +227,11 @@ function Stage2IdeaSvg() {
       />
       {/* Animated traveling pulse dot around loop */}
       <motion.circle
+        cx={210}
+        cy={35}
         r={6}
-        fill="#0284C7"
+        fill="#1D4ED8"
+        initial={{ cx: 210, cy: 35 }}
         animate={{
           cx: [210, 342, 210, 78, 210],
           cy: [35, 97, 159, 97, 35],
@@ -295,7 +308,12 @@ function Stage3IdeaSvg() {
   ];
 
   return (
-    <svg viewBox="0 0 420 176" className="w-full h-auto">
+    <svg
+      viewBox="0 0 420 176"
+      className="w-full h-auto"
+      role="img"
+      aria-label="Same 2D dataset modeled by Regression, Classification, and Unsupervised Clustering"
+    >
       {[
         { title: 'Regression', ox: 10, mode: 'reg' },
         { title: 'Classification', ox: 146, mode: 'clf' },
@@ -331,7 +349,7 @@ function Stage3IdeaSvg() {
               y1={126}
               x2={114}
               y2={40}
-              stroke="#0284C7"
+              stroke="#1D4ED8"
               strokeWidth="2.5"
               initial={{ pathLength: 0 }}
               animate={{ pathLength: 1 }}
@@ -361,9 +379,9 @@ function Stage3IdeaSvg() {
                 cx={34}
                 cy={113}
                 r={22}
-                fill="#0284C7"
+                fill="#1D4ED8"
                 fillOpacity={0.12}
-                stroke="#0284C7"
+                stroke="#1D4ED8"
                 strokeWidth="1.2"
                 strokeDasharray="3 2"
                 animate={{ scale: [0.92, 1.04, 0.92] }}
@@ -394,13 +412,13 @@ function Stage3IdeaSvg() {
               r={4.2}
               fill={
                 panel.mode === 'reg'
-                  ? '#0284C7'
+                  ? '#1D4ED8'
                   : panel.mode === 'clf'
                   ? i < 3
                     ? '#DC2626'
-                    : '#0284C7'
+                    : '#1D4ED8'
                   : i < 3
-                  ? '#0284C7'
+                  ? '#1D4ED8'
                   : '#059669'
               }
             />
@@ -414,7 +432,12 @@ function Stage3IdeaSvg() {
 /* Stage 4: Animated ball descending convex MSE parabola */
 function Stage4IdeaSvg() {
   return (
-    <svg viewBox="0 0 420 186" className="w-full h-auto">
+    <svg
+      viewBox="0 0 420 186"
+      className="w-full h-auto"
+      role="img"
+      aria-label="Gradient descent stepping down a convex MSE loss bowl versus overshooting with large learning rate"
+    >
       <line
         x1={30}
         y1={154}
@@ -426,7 +449,7 @@ function Stage4IdeaSvg() {
       <path
         d="M 54 32 Q 210 264 366 32"
         fill="none"
-        stroke="#0284C7"
+        stroke="#1D4ED8"
         strokeWidth="3"
         strokeLinecap="round"
       />
@@ -451,10 +474,13 @@ function Stage4IdeaSvg() {
 
       {/* Safe smooth descent ball (Azure/Emerald) */}
       <motion.circle
+        cx={92}
+        cy={74}
         r={8}
         fill="#059669"
         stroke="#ffffff"
         strokeWidth="2"
+        initial={{ cx: 92, cy: 74 }}
         animate={{
           cx: [92, 128, 162, 188, 204, 210, 210],
           cy: [74, 111, 134, 145, 148, 148, 148],
@@ -500,7 +526,12 @@ function Stage4IdeaSvg() {
 /* Stage 5: Straight line tilting vs Sigmoid S-curve staying locked inside [0, 1] */
 function Stage5IdeaSvg() {
   return (
-    <svg viewBox="0 0 420 186" className="w-full h-auto">
+    <svg
+      viewBox="0 0 420 186"
+      className="w-full h-auto"
+      role="img"
+      aria-label="Sigmoid S-curve bounded between 0 and 1 resisting outliers compared to an unbounded straight line"
+    >
       {/* Bounds Y=1 and Y=0 */}
       <line
         x1={42}
@@ -559,7 +590,7 @@ function Stage5IdeaSvg() {
       <motion.path
         d="M 46 142 C 138 142, 152 140, 190 93 C 228 46, 248 44, 386 43"
         fill="none"
-        stroke="#0284C7"
+        stroke="#1D4ED8"
         strokeWidth="3.2"
         strokeLinecap="round"
         initial={{ pathLength: 0 }}
@@ -569,7 +600,7 @@ function Stage5IdeaSvg() {
       <text
         x={292}
         y={64}
-        className="fill-sky-700 dark:fill-sky-400 text-[9.5px] font-mono font-semibold"
+        className="fill-blue-700 dark:fill-blue-400 text-[9.5px] font-mono font-semibold"
       >
         Sigmoid S(z) ∈ (0, 1)
       </text>
@@ -600,7 +631,12 @@ function Stage5IdeaSvg() {
 /* Stage 6: KNN Expanding Radar Circle vs Decision Tree Orthogonal Cuts */
 function Stage6IdeaSvg() {
   return (
-    <svg viewBox="0 0 420 184" className="w-full h-auto">
+    <svg
+      viewBox="0 0 420 184"
+      className="w-full h-auto"
+      role="img"
+      aria-label="KNN neighborhood voting circle compared with orthogonal box cuts in a Decision Tree"
+    >
       {/* Left: KNN Expanding Neighborhood */}
       <rect
         x={12}
@@ -614,7 +650,7 @@ function Stage6IdeaSvg() {
         x={104}
         y={33}
         textAnchor="middle"
-        className="fill-sky-700 dark:fill-sky-400 text-[10px] font-mono font-semibold"
+        className="fill-blue-700 dark:fill-blue-400 text-[10px] font-mono font-semibold"
       >
         KNN: Local Neighbor Vote
       </text>
@@ -622,17 +658,19 @@ function Stage6IdeaSvg() {
         cx={104}
         cy={102}
         r={42}
-        fill="#0284C7"
+        fill="#1D4ED8"
         fillOpacity={0.14}
-        stroke="#0284C7"
+        stroke="#1D4ED8"
         strokeWidth="1.8"
         strokeDasharray="4 3"
-        animate={{ r: [16, 44, 44, 16] }}
+        initial={{ scale: 0.38 }}
+        animate={{ scale: [0.38, 1.05, 1.05, 0.38] }}
         transition={{ duration: 3.6, repeat: Infinity, ease: 'easeInOut' }}
+        style={{ transformOrigin: '104px 102px' }}
       />
-      <circle cx={82} cy={88} r={5} fill="#0284C7" />
-      <circle cx={120} cy={84} r={5} fill="#0284C7" />
-      <circle cx={96} cy={124} r={5} fill="#0284C7" />
+      <circle cx={82} cy={88} r={5} fill="#1D4ED8" />
+      <circle cx={120} cy={84} r={5} fill="#1D4ED8" />
+      <circle cx={96} cy={124} r={5} fill="#1D4ED8" />
       <circle cx={130} cy={118} r={5} fill="#DC2626" />
       <circle cx={56} cy={136} r={5} fill="#DC2626" />
       <circle cx={104} cy={102} r={7} className="fill-slate-900 dark:fill-white" />
@@ -688,11 +726,11 @@ function Stage6IdeaSvg() {
         animate={{ pathLength: 1 }}
         transition={{ duration: 0.7, delay: 0.9 }}
       />
-      <rect x={238} y={46} width={74} height={56} fill="#0284C7" opacity={0.14} />
+      <rect x={238} y={46} width={74} height={56} fill="#1D4ED8" opacity={0.14} />
       <rect x={238} y={106} width={74} height={50} fill="#DC2626" opacity={0.14} />
       <rect x={316} y={46} width={80} height={110} fill="#DC2626" opacity={0.14} />
-      <circle cx={264} cy={72} r={5} fill="#0284C7" />
-      <circle cx={288} cy={82} r={5} fill="#0284C7" />
+      <circle cx={264} cy={72} r={5} fill="#1D4ED8" />
+      <circle cx={288} cy={82} r={5} fill="#1D4ED8" />
       <circle cx={274} cy={132} r={5} fill="#DC2626" />
       <circle cx={354} cy={92} r={5} fill="#DC2626" />
       <circle cx={368} cy={126} r={5} fill="#DC2626" />
@@ -703,7 +741,12 @@ function Stage6IdeaSvg() {
 /* Stage 7: Animated Balance Scale weighing Spam vs Ham word clues */
 function Stage7IdeaSvg() {
   return (
-    <svg viewBox="0 0 420 186" className="w-full h-auto">
+    <svg
+      viewBox="0 0 420 186"
+      className="w-full h-auto"
+      role="img"
+      aria-label="Naive Bayes probability balance scale tipping toward Spam or Ham as words are added"
+    >
       {/* Fulcrum */}
       <polygon
         points="210,92 190,164 230,164"

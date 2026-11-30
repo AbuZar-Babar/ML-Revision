@@ -10,7 +10,7 @@ import React, {
 } from 'react';
 
 export type AppView = 'overview' | 'stage' | 'compare' | 'glossary' | 'labs';
-export type StageSection = 'concept' | 'lab' | 'code';
+export type StageSection = 'concept' | 'lab' | 'code' | 'quiz';
 export type ThemeMode = 'light' | 'dark';
 
 export const TOTAL_CHAPTERS = 17;
@@ -20,6 +20,7 @@ export const STAGE_SECTIONS: { id: StageSection; num: string; label: string }[] 
     { id: 'concept', num: '01', label: 'Concept & Formula' },
     { id: 'lab', num: '02', label: 'Visual Lab' },
     { id: 'code', num: '03', label: 'Python Code' },
+    { id: 'quiz', num: '04', label: 'Class Quiz' },
   ];
 
 interface AppContextValue {

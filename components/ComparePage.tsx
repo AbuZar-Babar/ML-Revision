@@ -9,7 +9,7 @@ import {
   TaskCategory,
 } from '@/data/referenceData';
 import { useApp } from '@/context/AppContext';
-import InfoPopover from '@/components/common/InfoPopover';
+import TabStrip from '@/components/common/TabStrip';
 
 type ProblemChoice = 'continuous' | 'categories' | 'unlabeled' | 'rewards';
 type PatternChoice = 'linear' | 'curved' | 'text' | 'images';
@@ -137,21 +137,19 @@ export default function ComparePage() {
   const padChapter = (id: number) => String(id).padStart(2, '0');
 
   return (
-    <main className="mx-auto max-w-[1240px] px-6 sm:px-8 py-10 space-y-10">
+    <main
+      id="main-content"
+      tabIndex={-1}
+      className="mx-auto max-w-[1320px] px-6 sm:px-8 py-10 space-y-10 outline-none"
+    >
       <header className="space-y-1.5 pb-6 border-b border-slate-200 dark:border-slate-800">
-        <div className="flex items-center gap-2">
-          <h1 className="font-display text-3xl font-bold tracking-tight text-slate-900 dark:text-slate-100">
-            Algorithm Comparison Guide
-          </h1>
-          <InfoPopover
-            title="How to Use This Guide"
-            content="Pick your task, data shape, and priority below to get instant model recommendations, or scan the full 15-algorithm table."
-            align="left"
-            size="md"
-          />
-        </div>
-        <p className="text-sm text-slate-600 dark:text-slate-400">
-          Know when to choose Regression, SVM, Trees, K-Means, Q-Learning, CNNs, or Transformers.
+        <h1 className="font-display text-3xl font-bold tracking-tight text-slate-900 dark:text-slate-100">
+          Algorithm Comparison Guide
+        </h1>
+        <p className="text-sm text-slate-600 dark:text-slate-400 max-w-3xl leading-relaxed">
+          Know when to choose Regression, SVM, Trees, K-Means, Q-Learning, CNNs,
+          or Transformers. Pick your task, data shape, and priority below to get
+          instant model recommendations, or scan the full 15-algorithm table.
         </p>
       </header>
 
@@ -280,77 +278,87 @@ export default function ComparePage() {
       {/* Comparison Matrix */}
       <section className="space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-4">
-          <h2 className="font-display text-lg font-bold text-slate-900 dark:text-slate-100">
+          <h2
+            id="compare-table-heading"
+            className="font-display text-lg font-bold text-slate-900 dark:text-slate-100"
+          >
             All 15 Core Algorithms
           </h2>
 
-          <div
-            role="tablist"
-            aria-label="Filter algorithms"
-            className="inline-flex items-center gap-1 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-100/90 dark:bg-slate-900 p-1 overflow-x-auto max-w-full"
-          >
-            {TASK_FILTERS.map((tab) => {
-              const active = taskFilter === tab.id;
-              return (
-                <button
-                  key={tab.id}
-                  type="button"
-                  role="tab"
-                  aria-selected={active}
-                  onClick={() => setTaskFilter(tab.id)}
-                  className={`rounded-lg px-3 py-1.5 text-xs font-medium transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
-                    active
-                      ? 'bg-white dark:bg-slate-800 text-blue-700 dark:text-blue-300 font-semibold shadow-xs'
-                      : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100'
-                  }`}
-                >
-                  {tab.label}
-                </button>
-              );
-            })}
-          </div>
+          <TabStrip
+            label="Filter algorithms"
+            tabs={TASK_FILTERS}
+            activeId={taskFilter}
+            onChange={setTaskFilter}
+          />
         </div>
 
-        <div className="overflow-x-auto rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900">
-          <table className="w-full min-w-[900px] text-left text-xs">
-            <thead className="border-b border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950/60 text-slate-600 dark:text-slate-400">
+        <div className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-4 py-3 text-xs leading-relaxed text-slate-600 dark:text-slate-300">
+          <span className="font-semibold text-slate-900 dark:text-slate-100">
+            Feature Scaling Note:
+          </span>{' '}
+          Distance and gradient-based models (SVM, KNN, PCA, Neural Nets)
+          require standardized features; Trees and Naive Bayes do not.
+        </div>
+
+        <div
+          tabIndex={0}
+          role="region"
+          aria-labelledby="compare-table-heading"
+          className="compare-table-wrap rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900"
+        >
+          <table className="compare-table w-full min-w-[1020px] text-left text-xs">
+            <caption className="sr-only">
+              Comparison of 15 core machine learning algorithms by scaling
+              needs, explainability, decision boundary, best use case, and
+              common pitfalls
+            </caption>
+            <thead className="border-b border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950/90 text-slate-600 dark:text-slate-400">
               <tr>
-                <th className="px-4 py-3.5 font-semibold">Algorithm</th>
-                <th className="px-3 py-3.5 font-semibold">
-                  <span className="inline-flex items-center gap-1">
-                    Scaling
-                    <InfoPopover
-                      title="Feature Scaling Requirement"
-                      content="Distance and gradient-based models (SVM, KNN, PCA, Neural Nets) require standardized features; Trees and Naive Bayes do not."
-                    />
-                  </span>
+                <th scope="col" className="px-4 py-3.5 font-semibold">
+                  Algorithm
                 </th>
-                <th className="px-3 py-3.5 font-semibold">Explainable</th>
-                <th className="px-3 py-3.5 font-semibold">Boundary</th>
-                <th className="px-4 py-3.5 font-semibold">Best For</th>
-                <th className="px-4 py-3.5 font-semibold text-right">Visual</th>
+                <th scope="col" className="px-3 py-3.5 font-semibold">
+                  Scaling
+                </th>
+                <th scope="col" className="px-3 py-3.5 font-semibold">
+                  Explainable
+                </th>
+                <th scope="col" className="px-3 py-3.5 font-semibold">
+                  Boundary
+                </th>
+                <th scope="col" className="px-4 py-3.5 font-semibold">
+                  Best For
+                </th>
+                <th scope="col" className="px-4 py-3.5 font-semibold">
+                  Watch Out
+                </th>
+                <th
+                  scope="col"
+                  className="px-4 py-3.5 font-semibold text-right"
+                >
+                  Visual
+                </th>
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
               {filteredTable.map((row) => (
                 <tr
                   key={row.id}
-                  className="align-middle hover:bg-slate-50/80 dark:hover:bg-slate-800/40 transition-colors"
+                  className="align-top hover:bg-slate-50/80 dark:hover:bg-slate-800/40 transition-colors"
                 >
-                  <td className="px-4 py-3">
-                    <div className="flex items-center gap-1.5 font-semibold text-slate-900 dark:text-slate-100">
-                      <span>{row.name}</span>
-                      <InfoPopover
-                        title={`Watch Out — ${row.name}`}
-                        content={row.watchOut}
-                        align="left"
-                      />
+                  <th scope="row" className="px-4 py-3.5 font-normal text-left">
+                    <div className="font-semibold text-slate-900 dark:text-slate-100">
+                      {row.name}
                     </div>
                     <div className="text-[11px] text-slate-500 dark:text-slate-400">
                       {row.taskLabel} · {row.unitLabel}
                     </div>
-                  </td>
-                  <td className="px-3 py-3 font-medium whitespace-nowrap">
+                  </th>
+                  <td
+                    data-label="Scaling"
+                    className="px-3 py-3.5 font-medium whitespace-nowrap"
+                  >
                     <span
                       className={
                         row.needsScaling === 'Yes'
@@ -361,23 +369,41 @@ export default function ComparePage() {
                       {row.needsScaling}
                     </span>
                   </td>
-                  <td className="px-3 py-3 text-slate-700 dark:text-slate-300 whitespace-nowrap">
+                  <td
+                    data-label="Explainable"
+                    className="px-3 py-3.5 text-slate-700 dark:text-slate-300 whitespace-nowrap"
+                  >
                     {row.interpretability}
                   </td>
-                  <td className="px-3 py-3 text-slate-700 dark:text-slate-300 whitespace-nowrap">
+                  <td
+                    data-label="Boundary"
+                    className="px-3 py-3.5 text-slate-700 dark:text-slate-300 whitespace-nowrap"
+                  >
                     {row.nonLinear}
                   </td>
-                  <td className="px-4 py-3 text-slate-600 dark:text-slate-300 max-w-[300px]">
+                  <td
+                    data-label="Best For"
+                    className="px-4 py-3.5 text-slate-600 dark:text-slate-300 max-w-[260px] leading-relaxed"
+                  >
                     {row.bestFor}
                   </td>
-                  <td className="px-4 py-3 text-right whitespace-nowrap">
+                  <td
+                    data-label="Watch Out"
+                    className="px-4 py-3.5 text-slate-500 dark:text-slate-400 max-w-[260px] leading-relaxed"
+                  >
+                    {row.watchOut}
+                  </td>
+                  <td
+                    data-label="Visual"
+                    className="px-4 py-3 text-right whitespace-nowrap"
+                  >
                     <button
                       type="button"
                       onClick={() => openStage(row.chapterId, 'lab')}
                       className="inline-flex items-center gap-1 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 px-2.5 py-1.5 font-mono text-[11px] font-semibold text-blue-700 dark:text-blue-300 hover:border-blue-500 transition-colors cursor-pointer"
                     >
                       Ch. {padChapter(row.chapterId)}
-                      <ArrowRight className="h-3 w-3" />
+                      <ArrowRight className="h-3 w-3" aria-hidden="true" />
                     </button>
                   </td>
                 </tr>

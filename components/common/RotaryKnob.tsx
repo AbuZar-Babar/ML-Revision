@@ -24,7 +24,7 @@ export default function RotaryKnob({
   max,
   step = 0.05,
   unit = '',
-  accentColor = '#0284C7',
+  accentColor = '#1D4ED8',
   highlighted = false,
   onChange,
   onHover,
@@ -94,7 +94,7 @@ export default function RotaryKnob({
       onMouseLeave={() => onHover?.(false)}
       className={`flex flex-col items-center rounded-xl border p-3.5 transition-colors select-none ${
         highlighted || dragging
-          ? 'border-sky-500 dark:border-sky-400 bg-sky-50/50 dark:bg-sky-950/30'
+          ? 'border-blue-500 dark:border-blue-400 bg-blue-50/50 dark:bg-blue-950/30'
           : 'border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900'
       }`}
     >
@@ -120,7 +120,7 @@ export default function RotaryKnob({
         onPointerUp={handlePointerUp}
         onPointerCancel={handlePointerUp}
         onKeyDown={handleKeyDown}
-        className="relative mt-2 h-[88px] w-[88px] cursor-ns-resize touch-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-600 rounded-full"
+        className="relative mt-2 h-[88px] w-[88px] cursor-ns-resize touch-none rounded-full"
         title="Drag vertically or use arrow keys to turn dial"
       >
         <svg viewBox="0 0 88 88" className="h-full w-full">

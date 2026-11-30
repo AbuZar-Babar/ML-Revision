@@ -3,7 +3,6 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Play, RotateCcw, StepForward } from 'lucide-react';
 import { useApp } from '@/context/AppContext';
-import InfoPopover from '@/components/common/InfoPopover';
 import LiveEquation from '@/components/common/LiveEquation';
 import {
   CNN_IMAGE_PRESETS,
@@ -135,7 +134,7 @@ export default function Stage16CNN() {
   return (
     <div className="space-y-5">
       {/* Integrated Example Presets Bar */}
-      <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-4 py-3">
+      <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-4 py-3">
         <div className="flex flex-wrap items-center gap-1.5 text-xs">
           <span className="font-medium text-slate-400 mr-1">Image Example:</span>
           {(Object.keys(CNN_IMAGE_PRESETS) as CNNImagePresetId[]).map((id) => (
@@ -145,7 +144,7 @@ export default function Stage16CNN() {
               onClick={() => handleSelectImage(id)}
               className={`rounded-lg px-3 py-1.5 font-semibold transition-colors cursor-pointer ${
                 imagePreset === id
-                  ? 'bg-blue-700 dark:bg-blue-500 text-white dark:text-slate-950'
+                  ? 'bg-blue-700 dark:bg-blue-600 text-white'
                   : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-slate-100'
               }`}
             >
@@ -182,13 +181,13 @@ export default function Stage16CNN() {
           <div className="grid gap-6 md:grid-cols-3 items-start">
             {/* 1. Interactive 7x7 Pixel Input */}
             <div className="space-y-2.5">
-              <div className="flex items-center gap-1.5 text-xs font-semibold text-slate-800 dark:text-slate-200">
-                <span>1. Input Image (7×7)</span>
-                <InfoPopover
-                  title="Editable Pixel Grid"
-                  content="Click any cell to toggle pixels on (1) or off (0). The amber frame marks the active 3×3 receptive field being multiplied by the kernel."
-                  align="left"
-                />
+              <div className="space-y-0.5">
+                <div className="text-xs font-semibold text-slate-800 dark:text-slate-200">
+                  1. Input Image (7×7)
+                </div>
+                <p className="text-[11px] leading-snug text-slate-500 dark:text-slate-400">
+                  Click pixels to toggle 0/1; amber marks the active 3×3 window.
+                </p>
               </div>
 
               <div className="grid grid-cols-7 gap-1 bg-slate-100 dark:bg-slate-950 p-2 rounded-xl border border-slate-200 dark:border-slate-800">
@@ -206,7 +205,7 @@ export default function Stage16CNN() {
                         onClick={() => handleTogglePixel(r, c)}
                         className={`aspect-square rounded text-[10px] font-mono tabular-nums font-semibold transition-all cursor-pointer ${
                           val > 0.5
-                            ? 'bg-blue-700 dark:bg-blue-500 text-white dark:text-slate-950'
+                            ? 'bg-blue-700 dark:bg-blue-600 text-white'
                             : 'bg-white dark:bg-slate-900 text-slate-400'
                         } ${
                           inWindow
@@ -224,12 +223,13 @@ export default function Stage16CNN() {
 
             {/* 2. 5x5 Feature Map */}
             <div className="space-y-2.5">
-              <div className="flex items-center gap-1.5 text-xs font-semibold text-slate-800 dark:text-slate-200">
-                <span>2. Feature Map (5×5)</span>
-                <InfoPopover
-                  title="Convolution Output"
-                  content="Click any output cell to move the 3×3 kernel window directly to that position and inspect its 9-term dot product."
-                />
+              <div className="space-y-0.5">
+                <div className="text-xs font-semibold text-slate-800 dark:text-slate-200">
+                  2. Feature Map (5×5)
+                </div>
+                <p className="text-[11px] leading-snug text-slate-500 dark:text-slate-400">
+                  Click any cell to jump the 3×3 window and inspect its dot product.
+                </p>
               </div>
 
               <div className="grid grid-cols-5 gap-1.5 bg-slate-100 dark:bg-slate-950 p-2 rounded-xl border border-slate-200 dark:border-slate-800">
@@ -273,13 +273,13 @@ export default function Stage16CNN() {
 
             {/* 3. 2x2 Max Pooling */}
             <div className="space-y-2.5">
-              <div className="flex items-center gap-1.5 text-xs font-semibold text-slate-800 dark:text-slate-200">
-                <span>3. Max Pool (2×2)</span>
-                <InfoPopover
-                  title="2×2 Stride-2 Max Pooling"
-                  content="Keeps only the largest activation from each 2×2 quadrant of the Feature Map, cutting spatial size while keeping detected edges intact."
-                  align="right"
-                />
+              <div className="space-y-0.5">
+                <div className="text-xs font-semibold text-slate-800 dark:text-slate-200">
+                  3. Max Pool (2×2)
+                </div>
+                <p className="text-[11px] leading-snug text-slate-500 dark:text-slate-400">
+                  Keeps the largest activation from each 2×2 quadrant while preserving edges.
+                </p>
               </div>
 
               <div className="grid grid-cols-2 gap-2.5 bg-slate-100 dark:bg-slate-950 p-3 rounded-xl border border-slate-200 dark:border-slate-800 max-w-[170px]">
@@ -330,13 +330,8 @@ export default function Stage16CNN() {
         <div className="lg:col-span-4 space-y-4">
           <div className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 space-y-4">
             <div className="flex items-center justify-between">
-              <div className="flex items-center gap-1.5 text-xs font-semibold text-slate-800 dark:text-slate-200">
-                <span>Active 3×3 Kernel Weights</span>
-                <InfoPopover
-                  title={CNN_KERNEL_PRESETS[kernelPreset].label}
-                  content={CNN_KERNEL_PRESETS[kernelPreset].description}
-                  align="right"
-                />
+              <div className="text-xs font-semibold text-slate-800 dark:text-slate-200">
+                Active 3×3 Kernel Weights
               </div>
               <button
                 type="button"
@@ -365,6 +360,13 @@ export default function Stage16CNN() {
               ))}
             </div>
 
+            <div className="rounded-xl border border-slate-100 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-950/50 p-3 text-xs leading-relaxed text-slate-600 dark:text-slate-300">
+              <span className="font-semibold text-slate-900 dark:text-slate-100">
+                {CNN_KERNEL_PRESETS[kernelPreset].label}:
+              </span>{' '}
+              {CNN_KERNEL_PRESETS[kernelPreset].description}
+            </div>
+
             <div className="grid grid-cols-2 gap-2 pt-2 border-t border-slate-100 dark:border-slate-800">
               <button
                 type="button"
@@ -372,7 +374,7 @@ export default function Stage16CNN() {
                 className={`inline-flex items-center justify-center gap-1.5 rounded-lg px-3 py-2 text-xs font-semibold transition-colors cursor-pointer ${
                   isScanning
                     ? 'bg-slate-900 dark:bg-slate-100 text-white dark:text-slate-900'
-                    : 'bg-blue-700 dark:bg-blue-500 text-white dark:text-slate-950 hover:bg-blue-800'
+                    : 'bg-blue-700 dark:bg-blue-600 text-white hover:bg-blue-800 dark:hover:bg-blue-500'
                 }`}
               >
                 <Play className="h-3.5 w-3.5" />
@@ -388,21 +390,21 @@ export default function Stage16CNN() {
               </button>
             </div>
 
-            <label className="flex items-center justify-between pt-2 border-t border-slate-100 dark:border-slate-800 text-xs cursor-pointer">
-              <span className="inline-flex items-center gap-1.5 font-medium text-slate-700 dark:text-slate-300">
-                Apply ReLU Activation
-                <InfoPopover
-                  title="ReLU After Convolution"
-                  content="ReLU clamps negative filter scores to 0 so the Feature Map highlights only positive pattern matches."
-                  align="right"
+            <label className="block pt-2 border-t border-slate-100 dark:border-slate-800 text-xs cursor-pointer space-y-1">
+              <div className="flex items-center justify-between">
+                <span className="font-medium text-slate-700 dark:text-slate-300">
+                  Apply ReLU Activation
+                </span>
+                <input
+                  type="checkbox"
+                  checked={applyRelu}
+                  onChange={(e) => setApplyRelu(e.target.checked)}
+                  className="h-4 w-4 accent-blue-700 cursor-pointer"
                 />
-              </span>
-              <input
-                type="checkbox"
-                checked={applyRelu}
-                onChange={(e) => setApplyRelu(e.target.checked)}
-                className="h-4 w-4 accent-blue-700 cursor-pointer"
-              />
+              </div>
+              <p className="text-[11px] leading-relaxed text-slate-500 dark:text-slate-400">
+                Clamps negative filter scores to 0 so the Feature Map highlights only positive pattern matches.
+              </p>
             </label>
           </div>
 

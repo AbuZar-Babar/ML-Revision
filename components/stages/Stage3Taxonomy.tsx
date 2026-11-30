@@ -3,6 +3,7 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { StepForward, RotateCcw } from 'lucide-react';
 import { useApp } from '@/context/AppContext';
+import TabStrip from '@/components/common/TabStrip';
 import {
   Centroid,
   Point2D,
@@ -50,7 +51,7 @@ const INITIAL_CENTROIDS: Centroid[] = [
   { x: 8.2, y: 48, cluster: 2 },
 ];
 
-const CLUSTER_COLORS = ['#0284C7', '#059669', '#D97706'];
+const CLUSTER_COLORS = ['#1D4ED8', '#059669', '#D97706'];
 
 export default function Stage3Taxonomy() {
   const { registerProofHandler } = useApp();
@@ -156,42 +157,25 @@ export default function Stage3Taxonomy() {
   return (
     <div className="space-y-5">
       {/* Mode Switcher Bar */}
-      <div className="flex flex-wrap items-center justify-between gap-4 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-5 py-3.5">
-        <div
-          role="tablist"
-          aria-label="ML Taxonomy Modes"
-          className="inline-flex rounded-lg bg-slate-100 dark:bg-slate-800 p-1 gap-1"
-        >
-          {(
-            [
-              { id: 'regression', label: '1. Regression (Continuous)' },
-              { id: 'classification', label: '2. Classification (Discrete)' },
-              { id: 'unsupervised', label: '3. Unsupervised (Clustering)' },
-            ] as const
-          ).map((tab) => (
-            <button
-              key={tab.id}
-              type="button"
-              role="tab"
-              aria-selected={mode === tab.id}
-              onClick={() => setMode(tab.id)}
-              className={`rounded-md px-3.5 py-2 text-xs font-medium transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
-                mode === tab.id
-                  ? 'bg-white dark:bg-slate-700 text-sky-700 dark:text-sky-300 shadow-xs font-semibold'
-                  : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100'
-              }`}
-            >
-              {tab.label}
-            </button>
-          ))}
-        </div>
+      <div className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-5 py-3.5">
+        <TabStrip
+          label="ML Taxonomy Modes"
+          activeId={mode}
+          onChange={(id) => setMode(id)}
+          size="md"
+          tabs={[
+            { id: 'regression', label: '1. Regression (Continuous)' },
+            { id: 'classification', label: '2. Classification (Discrete)' },
+            { id: 'unsupervised', label: '3. Unsupervised (Clustering)' },
+          ]}
+        />
 
         {mode === 'unsupervised' && (
           <div className="flex items-center gap-2">
             <button
               type="button"
               onClick={handleKMeansStep}
-              className="inline-flex items-center gap-1.5 rounded-lg bg-sky-700 dark:bg-sky-500 px-3.5 py-2 text-xs font-medium text-white dark:text-slate-950 hover:bg-sky-800 dark:hover:bg-sky-400 transition-colors cursor-pointer"
+              className="inline-flex items-center gap-1.5 rounded-lg bg-blue-700 dark:bg-blue-600 px-3.5 py-2 text-xs font-medium text-white hover:bg-blue-800 dark:hover:bg-blue-500 transition-colors cursor-pointer"
             >
               <StepForward className="h-3.5 w-3.5" />
               K-Means Step ({kmeansStep})
@@ -211,7 +195,7 @@ export default function Stage3Taxonomy() {
       {/* Two-Zone Layout */}
       <div className="grid gap-6 lg:grid-cols-12 items-start">
         {/* Left: Persistent 2D Coordinate Plane */}
-        <div className="lg:col-span-8 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5">
+        <div className="lg:col-span-8 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5">
           <div className="flex items-baseline justify-between gap-2 pb-3 border-b border-slate-100 dark:border-slate-800">
             <h3 className="font-display text-base font-semibold text-slate-900 dark:text-slate-100">
               Persistent 2D Feature Space (Same 24 Coordinates)
@@ -275,7 +259,7 @@ export default function Stage3Taxonomy() {
                 <g>
                   <polygon
                     points={confidenceBandPoints}
-                    fill="#0284C7"
+                    fill="#1D4ED8"
                     opacity={0.14}
                   />
                   <line
@@ -283,7 +267,7 @@ export default function Stage3Taxonomy() {
                     y1={toY(ols.b)}
                     x2={toX(10)}
                     y2={toY(ols.w * 10 + ols.b)}
-                    stroke="#0284C7"
+                    stroke="#1D4ED8"
                     strokeWidth="3"
                   />
                 </g>
@@ -305,7 +289,7 @@ export default function Stage3Taxonomy() {
                   <text
                     x={toX(7.8)}
                     y={toY(68)}
-                    className="fill-sky-700 dark:fill-sky-300 text-xs font-semibold"
+                    className="fill-blue-700 dark:fill-blue-300 text-xs font-semibold"
                   >
                     PASS Region
                   </text>
@@ -352,7 +336,7 @@ export default function Stage3Taxonomy() {
                       cx={cx}
                       cy={cy}
                       r={5.5}
-                      fill="#0284C7"
+                      fill="#1D4ED8"
                       stroke="#ffffff"
                       strokeWidth="1.6"
                     />
@@ -366,7 +350,7 @@ export default function Stage3Taxonomy() {
                       cx={cx}
                       cy={cy}
                       r={6}
-                      fill="#0284C7"
+                      fill="#1D4ED8"
                       stroke="#ffffff"
                       strokeWidth="1.6"
                     />
@@ -469,8 +453,8 @@ export default function Stage3Taxonomy() {
 
         {/* Right: Conceptual Comparison Deck */}
         <div className="lg:col-span-4 space-y-4">
-          <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 space-y-4">
-            <div className="text-xs font-semibold text-sky-700 dark:text-sky-400">
+          <div className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 space-y-4">
+            <div className="text-xs font-semibold text-blue-700 dark:text-blue-400">
               Active Paradigm Breakdown
             </div>
 
@@ -536,7 +520,7 @@ export default function Stage3Taxonomy() {
             )}
           </div>
 
-          <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 text-xs leading-relaxed text-slate-600 dark:text-slate-400">
+          <div className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 text-xs leading-relaxed text-slate-600 dark:text-slate-400">
             <strong className="text-slate-900 dark:text-slate-100">
               Key Insight:
             </strong>{' '}

@@ -3,7 +3,6 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { motion } from 'motion/react';
 import { useApp } from '@/context/AppContext';
-import InfoPopover from '@/components/common/InfoPopover';
 import LiveEquation from '@/components/common/LiveEquation';
 import {
   AttentionHeadMode,
@@ -62,7 +61,7 @@ export default function Stage17Transformers() {
   return (
     <div className="space-y-5">
       {/* Integrated Example Presets & Head Switcher */}
-      <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-4 py-3">
+      <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-4 py-3">
         <div className="flex flex-wrap items-center gap-1.5 text-xs">
           <span className="font-medium text-slate-400 mr-1">Example:</span>
           {TRANSFORMER_PRESETS.map((p, idx) => (
@@ -72,7 +71,7 @@ export default function Stage17Transformers() {
               onClick={() => handleSelectPreset(idx)}
               className={`rounded-lg px-3 py-1.5 font-semibold transition-colors whitespace-nowrap cursor-pointer ${
                 presetIdx === idx
-                  ? 'bg-blue-700 dark:bg-blue-500 text-white dark:text-slate-950'
+                  ? 'bg-blue-700 dark:bg-blue-600 text-white'
                   : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-slate-100'
               }`}
             >
@@ -108,21 +107,22 @@ export default function Stage17Transformers() {
       <div className="grid gap-6 lg:grid-cols-12 items-start">
         {/* Left 8 Cols: Interactive Token Attention Arc Visualizer */}
         <div className="lg:col-span-8 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 sm:p-6 space-y-5">
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <div className="flex items-center gap-2">
+          <div className="space-y-2">
+            <div className="flex flex-wrap items-center justify-between gap-2">
               <h2 className="font-display text-base font-bold text-slate-900 dark:text-slate-100">
                 Click Any Word to Inspect Its Attention Arcs
               </h2>
-              <InfoPopover
-                title={activeHead.name}
-                content={activeHead.hint}
-                align="left"
-              />
+              <span className="font-mono text-xs tabular-nums font-semibold text-blue-700 dark:text-blue-400">
+                &ldquo;{queryWord}&rdquo; → &ldquo;{topTargetWord}&rdquo; (
+                {(topTargetWeight * 100).toFixed(1)}%)
+              </span>
             </div>
-            <span className="font-mono text-xs tabular-nums font-semibold text-blue-700 dark:text-blue-400">
-              &ldquo;{queryWord}&rdquo; → &ldquo;{topTargetWord}&rdquo; (
-              {(topTargetWeight * 100).toFixed(1)}%)
-            </span>
+            <div className="rounded-xl border border-slate-100 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-950/50 px-3.5 py-2 text-xs leading-relaxed text-slate-600 dark:text-slate-300">
+              <span className="font-semibold text-slate-900 dark:text-slate-100">
+                {activeHead.name}:
+              </span>{' '}
+              {activeHead.hint}
+            </div>
           </div>
 
           {/* Animated Attention Arcs SVG */}
@@ -214,15 +214,13 @@ export default function Stage17Transformers() {
         {/* Right 4 Cols: Softmax Distribution Bars & Temperature Control */}
         <div className="lg:col-span-4 space-y-4">
           <div className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 space-y-4">
-            <div className="flex items-center justify-between text-xs">
-              <span className="inline-flex items-center gap-1.5 font-semibold text-slate-800 dark:text-slate-200">
+            <div className="space-y-1">
+              <div className="text-xs font-semibold text-slate-800 dark:text-slate-200">
                 Attention Weights for &ldquo;{queryWord}&rdquo;
-                <InfoPopover
-                  title="Softmax Distribution"
-                  content="Every row sums to 100%. The Transformer uses these percentages to blend each word's Value vector into a context-rich representation."
-                  align="right"
-                />
-              </span>
+              </div>
+              <p className="text-[11px] leading-relaxed text-slate-500 dark:text-slate-400">
+                Every row sums to 100%, blending each word&apos;s Value vector into a context-rich representation.
+              </p>
             </div>
 
             <div className="space-y-2">
@@ -265,15 +263,10 @@ export default function Stage17Transformers() {
               })}
             </div>
 
-            <div className="pt-3 border-t border-slate-100 dark:border-slate-800 space-y-1">
+            <div className="pt-3 border-t border-slate-100 dark:border-slate-800 space-y-1.5">
               <div className="flex items-center justify-between text-xs">
-                <span className="inline-flex items-center gap-1.5 font-medium text-slate-700 dark:text-slate-300">
+                <span className="font-medium text-slate-700 dark:text-slate-300">
                   Scaling Temperature
-                  <InfoPopover
-                    title="Why Divide by √d_k?"
-                    content="Lower temperature sharpens softmax onto one single word (risking vanishing gradients); scaling by √d_k keeps attention smooth and balanced."
-                    align="right"
-                  />
                 </span>
                 <span className="font-mono tabular-nums font-semibold text-blue-700 dark:text-blue-400">
                   {temperature.toFixed(2)}×
@@ -286,7 +279,11 @@ export default function Stage17Transformers() {
                 step={0.1}
                 value={temperature}
                 onChange={(e) => setTemperature(Number(e.target.value))}
+                className="ml-slider w-full bg-slate-200 dark:bg-slate-700"
               />
+              <p className="text-[11px] leading-relaxed text-slate-500 dark:text-slate-400">
+                Lower temperature sharpens softmax onto one word; scaling by √d_k keeps attention smooth and balanced.
+              </p>
             </div>
           </div>
 

@@ -1,18 +1,16 @@
 'use client';
 
 import React from 'react';
-import { motion, AnimatePresence } from 'motion/react';
+import { motion } from 'motion/react';
 import {
   ArrowLeft,
   ArrowRight,
   BookOpen,
   CheckCircle2,
+  ClipboardCheck,
   Code2,
   GraduationCap,
-  Moon,
-  Sigma,
   SlidersHorizontal,
-  Sun,
 } from 'lucide-react';
 import {
   STAGE_SECTIONS,
@@ -26,11 +24,12 @@ import {
   getUnitById,
 } from '@/data/curriculum';
 import StageSidebar from '@/components/common/StageSidebar';
+import TabStrip from '@/components/common/TabStrip';
 import TeacherDrawer from '@/components/common/TeacherDrawer';
-import InfoPopover from '@/components/common/InfoPopover';
 import VisualLabExamplesBar from '@/components/common/VisualLabExamplesBar';
 import ConceptFormulaSection from '@/components/sections/ConceptFormulaSection';
 import PythonCodeSection from '@/components/sections/PythonCodeSection';
+import QuizSection from '@/components/sections/QuizSection';
 import Stage1Intro from '@/components/stages/Stage1Intro';
 import Stage2ParadigmsRL from '@/components/stages/Stage2ParadigmsRL';
 import Stage2TrainingLoop from '@/components/stages/Stage2TrainingLoop';
@@ -50,9 +49,10 @@ import Stage16CNN from '@/components/stages/Stage16CNN';
 import Stage17Transformers from '@/components/stages/Stage17Transformers';
 
 const SECTION_ICONS: Record<StageSection, React.ReactNode> = {
-  concept: <BookOpen className="h-3.5 w-3.5" />,
-  lab: <SlidersHorizontal className="h-3.5 w-3.5" />,
-  code: <Code2 className="h-3.5 w-3.5" />,
+  concept: <BookOpen className="h-3.5 w-3.5" aria-hidden="true" />,
+  lab: <SlidersHorizontal className="h-3.5 w-3.5" aria-hidden="true" />,
+  code: <Code2 className="h-3.5 w-3.5" aria-hidden="true" />,
+  quiz: <ClipboardCheck className="h-3.5 w-3.5" aria-hidden="true" />,
 };
 
 export default function SimulationWorkspace() {
@@ -63,11 +63,8 @@ export default function SimulationWorkspace() {
     completedChapters,
     openStage,
     prevStage,
-    theme,
-    toggleTheme,
     teacherDrawerOpen,
     toggleTeacherDrawer,
-    toggleCheatSheet,
   } = useApp();
 
   const stage = getStageById(activeStageId);
@@ -133,10 +130,12 @@ export default function SimulationWorkspace() {
                 <button
                   key={s.id}
                   type="button"
+                  aria-current={isCurr ? 'page' : undefined}
+                  aria-label={`${s.numberLabel}: ${s.title}`}
                   onClick={() => openStage(s.id)}
                   className={`rounded-md px-2 py-1.5 font-mono text-xs font-semibold transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                     isCurr
-                      ? 'bg-blue-700 dark:bg-blue-500 text-white dark:text-slate-950'
+                      ? 'bg-blue-700 dark:bg-blue-600 text-white'
                       : isDone
                       ? 'bg-emerald-50 dark:bg-emerald-950/50 text-emerald-700 dark:text-emerald-400'
                       : 'text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800'
@@ -147,140 +146,128 @@ export default function SimulationWorkspace() {
               );
             })}
           </div>
-          <div className="flex items-center gap-1.5 shrink-0">
-            <button
-              type="button"
-              onClick={toggleTeacherDrawer}
-              className={`rounded-md border p-1.5 cursor-pointer ${
-                teacherDrawerOpen
-                  ? 'border-blue-600 bg-blue-50 dark:bg-blue-950/60 text-blue-700 dark:text-blue-300'
-                  : 'border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300'
-              }`}
-              aria-label="Toggle Instructor Mode"
-            >
-              <GraduationCap className="h-3.5 w-3.5" />
-            </button>
-            <button
-              type="button"
-              onClick={toggleCheatSheet}
-              className="rounded-md border border-slate-200 dark:border-slate-700 p-1.5 text-blue-700 dark:text-blue-400 cursor-pointer"
-              aria-label="Formula Sheet"
-            >
-              <Sigma className="h-3.5 w-3.5" />
-            </button>
-            <button
-              type="button"
-              onClick={toggleTheme}
-              className="rounded-md border border-slate-200 dark:border-slate-700 p-1.5 text-slate-600 dark:text-slate-300 cursor-pointer"
-              aria-label="Toggle Theme"
-            >
-              {theme === 'light' ? (
-                <Moon className="h-3.5 w-3.5" />
-              ) : (
-                <Sun className="h-3.5 w-3.5 text-amber-400" />
-              )}
-            </button>
-          </div>
+          <button
+            type="button"
+            aria-pressed={teacherDrawerOpen}
+            onClick={toggleTeacherDrawer}
+            className={`inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1.5 text-xs font-semibold shrink-0 cursor-pointer ${
+              teacherDrawerOpen
+                ? 'border-blue-600 bg-blue-50 dark:bg-blue-950/60 text-blue-700 dark:text-blue-300'
+                : 'border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300'
+            }`}
+            aria-label="Toggle Instructor Mode"
+          >
+            <GraduationCap className="h-3.5 w-3.5" aria-hidden="true" />
+            <span>Teach</span>
+          </button>
         </div>
 
-        <main className="mx-auto w-full max-w-[1200px] flex-1 px-6 sm:px-10 py-8">
-          {/* Consistent Minimal Chapter Header + 3-Step Rail */}
-          <div className="mb-7 flex flex-wrap items-end justify-between gap-4 pb-5 border-b border-slate-200 dark:border-slate-800">
-            <div className="space-y-1 max-w-2xl">
-              <div className="flex flex-wrap items-center gap-2 text-xs font-medium text-slate-500 dark:text-slate-400">
-                <span className="font-mono font-semibold text-blue-700 dark:text-blue-400">
-                  {unit.numberLabel}
-                </span>
-                <span aria-hidden="true">·</span>
-                <span className="font-mono tabular-nums text-slate-700 dark:text-slate-300">
-                  Ch. {padNum(stage.id)} / {TOTAL_CHAPTERS}
-                </span>
-                {isChapterDone && (
-                  <>
-                    <span aria-hidden="true">·</span>
-                    <span className="inline-flex items-center gap-1 text-emerald-700 dark:text-emerald-400 font-semibold">
-                      <CheckCircle2 className="h-3.5 w-3.5" />
-                      Done
-                    </span>
-                  </>
-                )}
-              </div>
-              <div className="flex items-center gap-2">
+        <main
+          id="main-content"
+          tabIndex={-1}
+          className="mx-auto w-full max-w-[1240px] flex-1 px-6 sm:px-10 py-8 outline-none"
+        >
+          {/* Consistent Minimal Chapter Header + 4-Step Progression Rail */}
+          <div className="mb-7 space-y-5 pb-5 border-b border-slate-200 dark:border-slate-800">
+            <div className="flex flex-wrap items-start justify-between gap-4">
+              <div className="space-y-1 max-w-2xl">
+                <div className="flex flex-wrap items-center gap-2 text-xs font-medium text-slate-500 dark:text-slate-400">
+                  <span className="font-mono font-semibold text-blue-700 dark:text-blue-400">
+                    {unit.numberLabel}
+                  </span>
+                  <span aria-hidden="true">·</span>
+                  <span className="font-mono tabular-nums text-slate-700 dark:text-slate-300">
+                    Ch. {padNum(stage.id)} / {TOTAL_CHAPTERS}
+                  </span>
+                  {isChapterDone && (
+                    <>
+                      <span aria-hidden="true">·</span>
+                      <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 dark:bg-emerald-950/50 border border-emerald-200 dark:border-emerald-800 px-2 py-0.5 text-[11px] font-semibold text-emerald-700 dark:text-emerald-300">
+                        <CheckCircle2 className="h-3 w-3" aria-hidden="true" />
+                        Done
+                      </span>
+                    </>
+                  )}
+                </div>
                 <h1 className="font-display text-2xl sm:text-3xl font-bold tracking-tight text-slate-900 dark:text-slate-100 [text-wrap:balance]">
                   {stage.title}
                 </h1>
-                <InfoPopover
-                  title={stage.title}
-                  content={stage.subtitle}
-                  align="left"
-                  size="md"
-                />
+                <p className="text-sm text-slate-600 dark:text-slate-400 leading-relaxed">
+                  {stage.subtitle}
+                </p>
               </div>
+
+              <button
+                type="button"
+                aria-pressed={teacherDrawerOpen}
+                onClick={toggleTeacherDrawer}
+                className={`hidden lg:inline-flex items-center gap-2 rounded-lg border px-3.5 py-2 text-xs font-semibold transition-colors shrink-0 cursor-pointer ${
+                  teacherDrawerOpen
+                    ? 'border-blue-600 dark:border-blue-400 bg-blue-50 dark:bg-blue-950/60 text-blue-700 dark:text-blue-300'
+                    : 'border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800'
+                }`}
+              >
+                <GraduationCap className="h-4 w-4 text-blue-700 dark:text-blue-400" aria-hidden="true" />
+                {teacherDrawerOpen ? 'Instructor Mode: On' : 'Instructor Mode'}
+              </button>
             </div>
 
-            {/* Clean 3-Step Progression Rail */}
-            <div
-              role="tablist"
-              aria-label="Chapter learning steps"
-              className="inline-flex items-center gap-1 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-100/90 dark:bg-slate-900 p-1 shrink-0 overflow-x-auto max-w-full"
-            >
-              {STAGE_SECTIONS.map((sec) => {
-                const isActive = activeSection === sec.id;
-                return (
-                  <button
-                    key={sec.id}
-                    type="button"
-                    role="tab"
-                    aria-selected={isActive}
-                    onClick={() => setActiveSection(sec.id)}
-                    className={`relative inline-flex items-center gap-1.5 rounded-lg px-3.5 py-2 text-xs font-semibold transition-colors whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 ${
-                      isActive
-                        ? 'bg-white dark:bg-slate-800 text-blue-700 dark:text-blue-300 shadow-xs'
-                        : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100'
-                    }`}
-                  >
-                    {SECTION_ICONS[sec.id]}
-                    <span className="font-mono text-[11px] opacity-75">
-                      {sec.num}.
-                    </span>
-                    <span>{sec.label}</span>
-                  </button>
-                );
-              })}
-            </div>
+            <TabStrip
+              label="Chapter learning steps"
+              size="md"
+              activeId={activeSection}
+              onChange={setActiveSection}
+              tabs={STAGE_SECTIONS.map((sec) => ({
+                id: sec.id,
+                tabId: `step-tab-${sec.id}`,
+                icon: SECTION_ICONS[sec.id],
+                prefix: (
+                  <span className="font-mono text-[11px] opacity-75">
+                    {sec.num}.
+                  </span>
+                ),
+                label: sec.label,
+              }))}
+            />
           </div>
 
           {/* Optional Instructor Mode Drawer */}
           <TeacherDrawer />
 
           {/* Active Step Viewport */}
-          <AnimatePresence mode="wait">
-            <motion.section
-              key={`${activeStageId}-${activeSection}`}
-              initial={{ opacity: 0, y: 8 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -6 }}
-              transition={{ duration: 0.18, ease: [0.16, 1, 0.3, 1] }}
-            >
-              {activeSection === 'concept' && (
-                <ConceptFormulaSection stageId={activeStageId} />
-              )}
+          <motion.section
+            key={`${activeStageId}-${activeSection}`}
+            role="tabpanel"
+            aria-labelledby={`step-tab-${activeSection}`}
+            initial={{ opacity: 0, y: 6 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.16, ease: [0.16, 1, 0.3, 1] }}
+          >
+            {activeSection === 'concept' && (
+              <ConceptFormulaSection stageId={activeStageId} />
+            )}
 
-              {activeSection === 'lab' && (
-                <div>
-                  <VisualLabExamplesBar
-                    key={`presets-${activeStageId}`}
-                    stageId={activeStageId}
-                  />
-                  {renderActiveLab()}
-                </div>
-              )}
+            {activeSection === 'lab' && (
+              <div>
+                <VisualLabExamplesBar
+                  key={`presets-${activeStageId}`}
+                  stageId={activeStageId}
+                />
+                {renderActiveLab()}
+              </div>
+            )}
 
-              {activeSection === 'code' && (
-                <PythonCodeSection stageId={activeStageId} />
-              )}
-            </motion.section>
-          </AnimatePresence>
+            {activeSection === 'code' && (
+              <PythonCodeSection stageId={activeStageId} />
+            )}
+
+            {activeSection === 'quiz' && (
+              <QuizSection
+                key={`quiz-${activeStageId}`}
+                stageId={activeStageId}
+              />
+            )}
+          </motion.section>
 
           {/* Clean Visual Lab Footer advancing to 03. Python Code */}
           {activeSection === 'lab' && (
@@ -307,7 +294,7 @@ export default function SimulationWorkspace() {
               <button
                 type="button"
                 onClick={() => setActiveSection('code')}
-                className="inline-flex items-center gap-2 rounded-lg bg-blue-700 dark:bg-blue-500 px-5 py-2.5 text-sm font-semibold text-white dark:text-slate-950 hover:bg-blue-800 dark:hover:bg-blue-400 transition-colors cursor-pointer"
+                className="inline-flex items-center gap-2 rounded-lg bg-blue-700 dark:bg-blue-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-blue-800 dark:hover:bg-blue-500 transition-colors cursor-pointer"
               >
                 <Code2 className="h-4 w-4" />
                 Continue to 03. Python Code

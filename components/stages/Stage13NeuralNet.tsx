@@ -101,7 +101,7 @@ export default function Stage13NeuralNet() {
       <div className="grid gap-6 lg:grid-cols-12 items-start">
         {/* Left 65%: XOR Decision Boundary + Mini Network Wiring Readout */}
         <div className="lg:col-span-8 space-y-5">
-          <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5">
+          <div className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5">
             <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
               <div>
                 <h2 className="font-display text-base font-bold text-slate-900 dark:text-slate-100">
@@ -218,7 +218,7 @@ export default function Stage13NeuralNet() {
           </div>
 
           {/* Live Forward Pass Activation Inspector */}
-          <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5">
+          <div className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5">
             <div className="flex flex-wrap items-center justify-between gap-2 text-xs mb-3">
               <span className="font-semibold text-slate-900 dark:text-slate-100">
                 Live Forward Propagation for Selected Input ({activeEval.x1}, {activeEval.x2})
@@ -263,7 +263,7 @@ export default function Stage13NeuralNet() {
 
         {/* Right 35%: Architecture & Activation Controls */}
         <div className="lg:col-span-4 space-y-5">
-          <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 space-y-5">
+          <div className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 space-y-5">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2 text-xs font-semibold text-slate-900 dark:text-slate-100">
                 <Sliders className="h-3.5 w-3.5 text-blue-700 dark:text-blue-400" />

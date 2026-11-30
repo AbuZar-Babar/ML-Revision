@@ -69,7 +69,7 @@ export default function Stage3Preprocessing() {
       <div className="grid gap-6 lg:grid-cols-12 items-start">
         {/* Left 65%: Loss Contour Surface & Feature Scale Table */}
         <div className="lg:col-span-8 space-y-5">
-          <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5">
+          <div className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5">
             <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
               <div>
                 <h2 className="font-display text-base font-bold text-slate-900 dark:text-slate-100">
@@ -178,7 +178,7 @@ export default function Stage3Preprocessing() {
           </div>
 
           {/* Live Transformed Feature Sample Preview */}
-          <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5">
+          <div className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5">
             <div className="mb-3 flex items-center justify-between text-xs">
               <span className="font-semibold text-slate-900 dark:text-slate-100">
                 Sample Feature Values ({method === 'none' ? 'Raw Unscaled' : method === 'minmax' ? 'Min-Max [0, 1]' : 'Z-Score Standardized'})
@@ -187,21 +187,24 @@ export default function Stage3Preprocessing() {
                 Showing 5 of {RAW_HOUSE_SAMPLES.length} houses
               </span>
             </div>
-            <div className="overflow-x-auto">
+            <div tabIndex={0} role="region" aria-label="Scaled house feature samples" className="overflow-x-auto">
               <table className="w-full text-left text-xs font-mono tabular-nums">
+                <caption className="sr-only">
+                  Comparison of raw and scaled housing feature values
+                </caption>
                 <thead>
                   <tr className="border-b border-slate-200 dark:border-slate-800 text-slate-500 dark:text-slate-400">
-                    <th className="py-2 pr-4 font-medium">House</th>
-                    <th className="py-2 pr-4 font-medium">Raw Area (ft²)</th>
-                    <th className="py-2 pr-4 font-medium">Raw Beds</th>
-                    <th className="py-2 pr-4 font-medium text-blue-700 dark:text-blue-400">Scaled x₁</th>
-                    <th className="py-2 font-medium text-blue-700 dark:text-blue-400">Scaled x₂</th>
+                    <th scope="col" className="py-2 pr-4 font-medium">House</th>
+                    <th scope="col" className="py-2 pr-4 font-medium">Raw Area (ft²)</th>
+                    <th scope="col" className="py-2 pr-4 font-medium">Raw Beds</th>
+                    <th scope="col" className="py-2 pr-4 font-medium text-blue-700 dark:text-blue-400">Scaled x₁</th>
+                    <th scope="col" className="py-2 font-medium text-blue-700 dark:text-blue-400">Scaled x₂</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-slate-100 dark:divide-slate-800/80 text-slate-700 dark:text-slate-300">
                   {scaled.points.slice(0, 5).map((pt, idx) => (
                     <tr key={pt.id}>
-                      <td className="py-2 pr-4 text-slate-500">#{idx + 1}</td>
+                      <th scope="row" className="py-2 pr-4 font-medium text-slate-500">#{idx + 1}</th>
                       <td className="py-2 pr-4">{pt.raw1.toLocaleString()}</td>
                       <td className="py-2 pr-4">{pt.raw2}</td>
                       <td className="py-2 pr-4 font-semibold text-blue-700 dark:text-blue-400">
@@ -220,7 +223,7 @@ export default function Stage3Preprocessing() {
 
         {/* Right 35%: Controls & Readout */}
         <div className="lg:col-span-4 space-y-5">
-          <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 space-y-5">
+          <div className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 space-y-5">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2 text-xs font-semibold text-slate-900 dark:text-slate-100">
                 <Sliders className="h-3.5 w-3.5 text-blue-700 dark:text-blue-400" />

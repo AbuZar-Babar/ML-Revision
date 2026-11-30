@@ -107,7 +107,7 @@ export default function StageSidebar() {
         </div>
       )}
 
-      {/* Unit-Grouped 14 Chapters List */}
+      {/* Unit-Grouped 17 Chapters List */}
       <div className="flex-1 overflow-y-auto px-2 py-3 space-y-3">
         {sidebarCollapsed ? (
           <div className="space-y-1">
@@ -118,9 +118,11 @@ export default function StageSidebar() {
                 <button
                   key={stage.id}
                   type="button"
+                  aria-current={active ? 'page' : undefined}
+                  aria-label={`${stage.numberLabel}: ${stage.title}`}
                   onClick={() => openStage(stage.id)}
                   title={`${stage.numberLabel}: ${stage.title}`}
-                  className={`relative w-full flex items-center justify-center rounded-lg py-2 transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 ${
+                  className={`relative w-full flex items-center justify-center rounded-lg py-2 transition-colors cursor-pointer ${
                     active
                       ? 'bg-blue-50 dark:bg-blue-950/60 text-blue-800 dark:text-blue-300 font-bold'
                       : 'text-slate-600 dark:text-slate-400 hover:bg-slate-100/80 dark:hover:bg-slate-800/60'
@@ -129,7 +131,7 @@ export default function StageSidebar() {
                   <span
                     className={`font-mono text-[11px] tabular-nums flex h-6 w-6 items-center justify-center rounded-md ${
                       active
-                        ? 'bg-blue-700 dark:bg-blue-500 text-white dark:text-slate-950 font-bold'
+                        ? 'bg-blue-700 dark:bg-blue-600 text-white font-bold'
                         : done
                         ? 'bg-emerald-100 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-400 font-semibold'
                         : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400'
@@ -177,9 +179,10 @@ export default function StageSidebar() {
                         <button
                           key={stage.id}
                           type="button"
+                          aria-current={active ? 'page' : undefined}
                           onClick={() => openStage(stage.id)}
                           title={`${stage.numberLabel}: ${stage.title}`}
-                          className={`w-full flex items-center gap-2.5 rounded-lg px-2 py-2 text-left transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 ${
+                          className={`w-full flex items-center gap-2.5 rounded-lg px-2 py-2 text-left transition-colors cursor-pointer ${
                             active
                               ? 'bg-blue-50 dark:bg-blue-950/60 text-blue-800 dark:text-blue-300 font-semibold'
                               : 'text-slate-600 dark:text-slate-400 hover:bg-slate-100/80 dark:hover:bg-slate-800/60 hover:text-slate-900 dark:hover:text-slate-100'
@@ -188,7 +191,7 @@ export default function StageSidebar() {
                           <span
                             className={`font-mono text-[11px] tabular-nums flex h-5 w-6 shrink-0 items-center justify-center rounded ${
                               active
-                                ? 'bg-blue-700 dark:bg-blue-500 text-white dark:text-slate-950 font-bold'
+                                ? 'bg-blue-700 dark:bg-blue-600 text-white font-bold'
                                 : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400'
                             }`}
                           >
@@ -218,6 +221,7 @@ export default function StageSidebar() {
       <div className="border-t border-slate-100 dark:border-slate-800/80 p-2 space-y-1">
         <button
           type="button"
+          aria-pressed={teacherDrawerOpen}
           onClick={toggleTeacherDrawer}
           title="Toggle Instructor Mode (Discussion Prompts & Live Proofs)"
           className={`w-full flex items-center gap-2.5 rounded-lg px-2.5 py-2 text-xs font-medium transition-colors cursor-pointer ${

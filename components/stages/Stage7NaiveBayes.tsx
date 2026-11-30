@@ -130,7 +130,7 @@ export default function Stage7NaiveBayes() {
       />
 
       {/* Controls Bar: Laplace Smoothing Toggle + Explain Naive Assumption */}
-      <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-5 py-3.5">
+      <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-5 py-3.5">
         <div className="flex flex-wrap items-center gap-3">
           <button
             type="button"
@@ -150,7 +150,7 @@ export default function Stage7NaiveBayes() {
             onClick={() => setShowNaiveDiagram((v) => !v)}
             className={`inline-flex items-center gap-2 rounded-lg border px-3.5 py-2 text-xs font-medium transition-colors cursor-pointer ${
               showNaiveDiagram
-                ? 'border-sky-600 bg-sky-50 dark:bg-sky-950/40 text-sky-800 dark:text-sky-300'
+                ? 'border-blue-700 dark:border-blue-500 bg-blue-50 dark:bg-blue-950/40 text-blue-800 dark:text-blue-300'
                 : 'border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-700'
             }`}
           >
@@ -171,7 +171,7 @@ export default function Stage7NaiveBayes() {
 
       {/* Collapsible Naive Independence Visual Diagram */}
       {showNaiveDiagram && (
-        <div className="rounded-xl border border-sky-200 dark:border-sky-900 bg-sky-50/60 dark:bg-sky-950/30 p-5">
+        <div className="rounded-2xl border border-blue-200 dark:border-blue-900 bg-blue-50/60 dark:bg-blue-950/30 p-5">
           <div className="grid gap-6 md:grid-cols-2 items-center">
             <div>
               <h4 className="font-display text-sm font-semibold text-slate-900 dark:text-slate-100">
@@ -186,8 +186,10 @@ export default function Stage7NaiveBayes() {
               </p>
             </div>
             <svg
+              role="img"
+              aria-label="Naive Bayes conditional independence diagram linking Class root node independently to word nodes"
               viewBox="0 0 360 118"
-              className="w-full h-auto rounded-lg border border-sky-200 dark:border-sky-900 bg-white dark:bg-slate-900"
+              className="w-full h-auto rounded-lg border border-blue-200 dark:border-blue-900 bg-white dark:bg-slate-900"
             >
               {/* Class Root Node */}
               <rect
@@ -196,7 +198,7 @@ export default function Stage7NaiveBayes() {
                 width={96}
                 height={28}
                 rx={6}
-                fill="#0284C7"
+                fill="#1D4ED8"
               />
               <text
                 x={180}
@@ -215,7 +217,7 @@ export default function Stage7NaiveBayes() {
                     y1={38}
                     x2={wx}
                     y2={74}
-                    stroke="#0284C7"
+                    stroke="#1D4ED8"
                     strokeWidth="1.75"
                   />
                   <rect
@@ -280,7 +282,7 @@ export default function Stage7NaiveBayes() {
       {/* Main Two-Zone Workspace: Balance Scale (Left) + Email Composer & Likelihood Table (Right) */}
       <div className="grid gap-6 lg:grid-cols-12 items-start">
         {/* Left Zone (60%): Dynamic Two-Pan Balance Scale */}
-        <div className="lg:col-span-7 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5">
+        <div className="lg:col-span-7 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5">
           <div className="flex flex-wrap items-baseline justify-between gap-2 pb-3 border-b border-slate-100 dark:border-slate-800">
             <div>
               <h3 className="font-display text-base font-semibold text-slate-900 dark:text-slate-100">
@@ -465,7 +467,7 @@ export default function Stage7NaiveBayes() {
 
         {/* Right Zone (40%): Clickable Email Composer + Per-Word Likelihood Table */}
         <div className="lg:col-span-5 space-y-4">
-          <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 space-y-4">
+          <div className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 space-y-4">
             <div>
               <h3 className="font-display text-base font-semibold text-slate-900 dark:text-slate-100">
                 Compose Test Message (Click Words)
@@ -494,7 +496,7 @@ export default function Stage7NaiveBayes() {
                       className={`rounded-md px-2 py-0.5 font-semibold transition-colors cursor-pointer ${
                         highlightWord === w
                           ? 'bg-amber-200 dark:bg-amber-800 text-slate-900 dark:text-white ring-2 ring-amber-500'
-                          : 'bg-sky-100 dark:bg-sky-900/60 text-sky-900 dark:text-sky-200 hover:bg-rose-100 dark:hover:bg-rose-900/50'
+                          : 'bg-blue-100 dark:bg-blue-900/60 text-blue-900 dark:text-blue-200 hover:bg-rose-100 dark:hover:bg-rose-900/50'
                       }`}
                       title="Click to remove word"
                     >
@@ -591,13 +593,21 @@ export default function Stage7NaiveBayes() {
 
             {/* Compact Likelihood Table */}
             {result.breakdown.length > 0 && (
-              <div className="pt-2 border-t border-slate-100 dark:border-slate-800 overflow-x-auto">
+              <div
+                tabIndex={0}
+                role="region"
+                aria-label="Per-word likelihood breakdown"
+                className="pt-2 border-t border-slate-100 dark:border-slate-800 overflow-x-auto"
+              >
                 <table className="w-full text-left text-xs font-mono tabular-nums">
+                  <caption className="sr-only">
+                    Per-word class-conditional likelihood breakdown for selected email tokens
+                  </caption>
                   <thead>
                     <tr className="border-b border-slate-200 dark:border-slate-800 text-slate-500 dark:text-slate-400">
-                      <th className="py-1.5 font-sans font-semibold">Word</th>
-                      <th className="py-1.5 font-sans font-semibold">P(w | Spam)</th>
-                      <th className="py-1.5 font-sans font-semibold">P(w | Ham)</th>
+                      <th scope="col" className="py-1.5 font-sans font-semibold">Word</th>
+                      <th scope="col" className="py-1.5 font-sans font-semibold">P(w | Spam)</th>
+                      <th scope="col" className="py-1.5 font-sans font-semibold">P(w | Ham)</th>
                     </tr>
                   </thead>
                   <tbody>
@@ -608,13 +618,13 @@ export default function Stage7NaiveBayes() {
                         onMouseLeave={() => setHighlightWord(null)}
                         className={`border-b border-slate-100 dark:border-slate-800/70 ${
                           highlightWord === row.word
-                            ? 'bg-sky-50 dark:bg-sky-950/40'
+                            ? 'bg-blue-50 dark:bg-blue-950/40'
                             : ''
                         }`}
                       >
-                        <td className="py-1.5 font-semibold text-slate-800 dark:text-slate-200">
+                        <th scope="row" className="py-1.5 font-semibold text-slate-800 dark:text-slate-200">
                           {row.word}
-                        </td>
+                        </th>
                         <td
                           className={`py-1.5 ${
                             row.isZeroSpam

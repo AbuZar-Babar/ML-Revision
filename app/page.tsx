@@ -1,6 +1,7 @@
 'use client';
 
 import React from 'react';
+import { MotionConfig } from 'motion/react';
 import { AppProvider, useApp } from '@/context/AppContext';
 import Navbar from '@/components/common/Navbar';
 import OverviewPage from '@/components/OverviewPage';
@@ -15,6 +16,12 @@ function AppShell() {
 
   return (
     <div className="min-h-screen flex flex-col">
+      <a
+        href="#main-content"
+        className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:rounded-lg focus:bg-blue-700 focus:px-4 focus:py-2 focus:text-xs focus:font-semibold focus:text-white focus:shadow-lg"
+      >
+        Skip to main content
+      </a>
       <Navbar />
       <div className="flex-1">
         {view === 'overview' && <OverviewPage />}
@@ -25,10 +32,10 @@ function AppShell() {
       </div>
       <FormulaCheatSheetModal />
       <footer className="border-t border-slate-200 dark:border-slate-800 bg-white dark:bg-[#0B1120] py-5">
-        <div className="mx-auto flex max-w-[1400px] flex-wrap items-center justify-between gap-4 px-6 text-xs text-slate-500 dark:text-slate-400">
+        <div className="mx-auto flex max-w-[1320px] flex-wrap items-center justify-between gap-4 px-6 text-xs text-slate-500 dark:text-slate-400">
           <span>ML Studio Lab — Interactive Machine Learning Course</span>
           <span>
-            5 Units · 17 Interactive Chapters · Visual Labs &amp; Python Code
+            5 Units · 17 Interactive Chapters · Concept, Lab, Python &amp; Quiz
           </span>
         </div>
       </footer>
@@ -38,8 +45,10 @@ function AppShell() {
 
 export default function HomePage() {
   return (
-    <AppProvider>
-      <AppShell />
-    </AppProvider>
+    <MotionConfig reducedMotion="user">
+      <AppProvider>
+        <AppShell />
+      </AppProvider>
+    </MotionConfig>
   );
 }

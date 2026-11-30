@@ -6,7 +6,12 @@ import { motion } from 'motion/react';
 /* Chapter 03: Unscaled elongated canyon vs Z-Score circular bowl */
 export function Stage3PrepIdeaSvg() {
   return (
-    <svg viewBox="0 0 420 190" className="w-full h-auto">
+    <svg
+      viewBox="0 0 420 190"
+      className="w-full h-auto"
+      role="img"
+      aria-label="Unscaled narrow canyon causing zig-zag gradient steps versus circular standardized contours"
+    >
       <rect x={12} y={16} width={184} height={158} rx={10} className="fill-white dark:fill-slate-900 stroke-slate-200 dark:stroke-slate-800" />
       <text x={104} y={35} textAnchor="middle" className="fill-rose-600 dark:fill-rose-400 text-[10px] font-mono font-semibold">
         Unscaled (Canyon Zig-Zag)
@@ -49,7 +54,12 @@ export function Stage3PrepIdeaSvg() {
 /* Chapter 05: Overfit wiggle tamed by Regularization λ */
 export function Stage5BiasVarIdeaSvg() {
   return (
-    <svg viewBox="0 0 420 190" className="w-full h-auto">
+    <svg
+      viewBox="0 0 420 190"
+      className="w-full h-auto"
+      role="img"
+      aria-label="Wildly oscillating unregularized overfit curve compared with smooth regularized curve"
+    >
       <rect x={14} y={14} width={392} height={162} rx={10} className="fill-white dark:fill-slate-900 stroke-slate-200 dark:stroke-slate-800" />
       <text x={210} y={34} textAnchor="middle" className="fill-slate-700 dark:fill-slate-300 text-[10px] font-mono font-semibold">
         λ = 0 Overfit Wiggles (Red) vs. Regularized Smooth Fit (Blue)
@@ -87,7 +97,12 @@ export function Stage5BiasVarIdeaSvg() {
 /* Chapter 07: Support Vector Machine Maximum-Margin Street & Support Vectors */
 export function Stage7SVMIdeaSvg() {
   return (
-    <svg viewBox="0 0 420 190" className="w-full h-auto">
+    <svg
+      viewBox="0 0 420 190"
+      className="w-full h-auto"
+      role="img"
+      aria-label="Support vector machine widest separating street anchored by support vector points"
+    >
       <rect x={14} y={14} width={392} height={162} rx={10} className="fill-white dark:fill-slate-900 stroke-slate-200 dark:stroke-slate-800" />
       <text x={210} y={34} textAnchor="middle" className="fill-blue-700 dark:fill-blue-400 text-[10px] font-mono font-semibold">
         Widest Margin Street (2 / ‖w‖) Anchored by Support Vectors
@@ -156,7 +171,12 @@ export function Stage7SVMIdeaSvg() {
 /* Chapter 10: Ensemble Wisdom of Crowds (3 trees voting into 1 stable prediction) */
 export function Stage10EnsembleIdeaSvg() {
   return (
-    <svg viewBox="0 0 420 190" className="w-full h-auto">
+    <svg
+      viewBox="0 0 420 190"
+      className="w-full h-auto"
+      role="img"
+      aria-label="Three diverse trees combining votes into a stable ensemble prediction"
+    >
       <rect x={14} y={14} width={392} height={162} rx={10} className="fill-white dark:fill-slate-900 stroke-slate-200 dark:stroke-slate-800" />
       <text x={210} y={34} textAnchor="middle" className="fill-slate-700 dark:fill-slate-300 text-[10px] font-mono font-semibold">
         Diverse Trees Vote Together → Stable Ensemble Consensus
@@ -202,7 +222,12 @@ export function Stage10EnsembleIdeaSvg() {
 /* Chapter 12: PCA rotating axis onto diagonal cloud & projecting points */
 export function Stage12PCAIdeaSvg() {
   return (
-    <svg viewBox="0 0 420 190" className="w-full h-auto">
+    <svg
+      viewBox="0 0 420 190"
+      className="w-full h-auto"
+      role="img"
+      aria-label="Principal component axis PC1 aligned along maximum variance of a 2D point cloud"
+    >
       <rect x={14} y={14} width={392} height={162} rx={10} className="fill-white dark:fill-slate-900 stroke-slate-200 dark:stroke-slate-800" />
       <text x={210} y={34} textAnchor="middle" className="fill-emerald-700 dark:fill-emerald-400 text-[10px] font-mono font-semibold">
         PC1 Aligns Along Maximum Data Spread (Minimal Loss)
@@ -243,7 +268,12 @@ export function Stage12PCAIdeaSvg() {
 /* Chapter 13: Multi-Layer Neural Network Forward Pass */
 export function Stage13NeuralIdeaSvg() {
   return (
-    <svg viewBox="0 0 420 190" className="w-full h-auto">
+    <svg
+      viewBox="0 0 420 190"
+      className="w-full h-auto"
+      role="img"
+      aria-label="Two-layer neural network mapping inputs through hidden ReLU units to output prediction"
+    >
       <rect x={14} y={14} width={392} height={162} rx={10} className="fill-white dark:fill-slate-900 stroke-slate-200 dark:stroke-slate-800" />
       <text x={210} y={34} textAnchor="middle" className="fill-blue-700 dark:fill-blue-400 text-[10px] font-mono font-semibold">
         Input → Hidden ReLU Layer (Bends Space) → Output ŷ
@@ -296,7 +326,12 @@ export function Stage13NeuralIdeaSvg() {
 /* Chapter 14: Forward Signal → Loss → Backward Chain Rule Wave */
 export function Stage14BackpropIdeaSvg() {
   return (
-    <svg viewBox="0 0 420 190" className="w-full h-auto">
+    <svg
+      viewBox="0 0 420 190"
+      className="w-full h-auto"
+      role="img"
+      aria-label="Forward prediction pass followed by backward chain-rule gradient propagation"
+    >
       <rect x={14} y={14} width={392} height={162} rx={10} className="fill-white dark:fill-slate-900 stroke-slate-200 dark:stroke-slate-800" />
       <text x={210} y={34} textAnchor="middle" className="fill-slate-700 dark:fill-slate-300 text-[10px] font-mono font-semibold">
         Forward Pass (Blue →) · Backward Chain-Rule Gradients (← Red)

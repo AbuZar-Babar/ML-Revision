@@ -5,16 +5,14 @@ import {
   ArrowLeft,
   ArrowRight,
   Check,
-  CheckCircle2,
+  ClipboardCheck,
   Code2,
   Copy,
   Download,
   FolderOpen,
 } from 'lucide-react';
-import { TOTAL_CHAPTERS, useApp } from '@/context/AppContext';
+import { useApp } from '@/context/AppContext';
 import { CHAPTER_CODE } from '@/data/chapterCode';
-import { getStageById, getUnitById } from '@/data/curriculum';
-import InfoPopover from '@/components/common/InfoPopover';
 
 interface PythonCodeSectionProps {
   stageId: number;
@@ -61,24 +59,11 @@ function renderPythonLines(code: string) {
 }
 
 export default function PythonCodeSection({ stageId }: PythonCodeSectionProps) {
-  const {
-    completedChapters,
-    markChapterCompleted,
-    setActiveSection,
-    nextStage,
-    setView,
-  } = useApp();
+  const { setActiveSection, setView } = useApp();
 
   const [copied, setCopied] = useState(false);
 
   const spec = CHAPTER_CODE[stageId] ?? CHAPTER_CODE[1];
-  const currentStage = getStageById(stageId);
-  const nextChapter =
-    stageId < TOTAL_CHAPTERS ? getStageById(stageId + 1) : null;
-  const isNextNewUnit =
-    nextChapter !== null && nextChapter.unitId !== currentStage.unitId;
-  const nextUnit = nextChapter ? getUnitById(nextChapter.unitId) : null;
-  const isCompleted = completedChapters.includes(stageId);
 
   const handleCopy = async () => {
     try {
@@ -94,15 +79,6 @@ export default function PythonCodeSection({ stageId }: PythonCodeSectionProps) {
       document.body.removeChild(ta);
       setCopied(true);
       window.setTimeout(() => setCopied(false), 1800);
-    }
-  };
-
-  const handleCompleteAndContinue = () => {
-    markChapterCompleted(stageId);
-    if (stageId < TOTAL_CHAPTERS) {
-      nextStage();
-    } else {
-      setView('labs');
     }
   };
 
@@ -165,33 +141,37 @@ export default function PythonCodeSection({ stageId }: PythonCodeSectionProps) {
         </div>
       </div>
 
-      {/* Code Viewport + Compact (?) Line Explanations */}
+      {/* Code Viewport + Code Breakdown Cards */}
       <div className="rounded-2xl border border-slate-800 bg-slate-950 p-5 overflow-x-auto font-mono text-xs sm:text-[13px] leading-6">
         <div className="table w-full">{renderPythonLines(spec.code)}</div>
       </div>
 
       {spec.annotations.length > 0 && (
-        <div className="flex flex-wrap items-center gap-4 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-4 py-3 text-xs">
-          <span className="font-semibold text-slate-500 dark:text-slate-400">
-            Code Breakdown:
-          </span>
-          {spec.annotations.map((ann) => (
-            <span
-              key={ann.id}
-              className="inline-flex items-center gap-1.5 font-medium text-slate-700 dark:text-slate-300"
-            >
-              <span className="font-mono text-[11px] text-blue-700 dark:text-blue-400">
-                {ann.lineHint}
-              </span>
-              <span>{ann.label}</span>
-              <InfoPopover
-                title={`${ann.label} (${ann.lineHint})`}
-                content={ann.explanation}
-                align="left"
-              />
-            </span>
-          ))}
-        </div>
+        <section className="space-y-3">
+          <div className="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+            Code Breakdown
+          </div>
+          <div className="grid gap-3 md:grid-cols-2">
+            {spec.annotations.map((ann) => (
+              <div
+                key={ann.id}
+                className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 space-y-1.5"
+              >
+                <div className="flex items-center gap-2">
+                  <span className="rounded-md bg-blue-50 dark:bg-blue-950/60 px-2 py-0.5 font-mono text-[11px] font-semibold text-blue-700 dark:text-blue-300">
+                    {ann.lineHint}
+                  </span>
+                  <h3 className="text-xs font-bold text-slate-900 dark:text-slate-100">
+                    {ann.label}
+                  </h3>
+                </div>
+                <p className="text-xs leading-relaxed text-slate-600 dark:text-slate-300">
+                  {ann.explanation}
+                </p>
+              </div>
+            ))}
+          </div>
+        </section>
       )}
 
       {/* Clean Progression Footer */}
@@ -205,44 +185,15 @@ export default function PythonCodeSection({ stageId }: PythonCodeSectionProps) {
           Back to 02. Visual Lab
         </button>
 
-        <div className="flex flex-wrap items-center gap-3">
-          {!isCompleted && (
-            <button
-              type="button"
-              onClick={() => markChapterCompleted(stageId)}
-              className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 px-3.5 py-2 text-xs font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors cursor-pointer"
-            >
-              <CheckCircle2 className="h-3.5 w-3.5 text-emerald-600 dark:text-emerald-400" />
-              Mark Complete
-            </button>
-          )}
-
-          <button
-            type="button"
-            onClick={handleCompleteAndContinue}
-            className="inline-flex items-center gap-2 rounded-lg bg-blue-700 dark:bg-blue-500 px-5 py-2.5 text-sm font-semibold text-white dark:text-slate-950 hover:bg-blue-800 dark:hover:bg-blue-400 transition-colors cursor-pointer"
-          >
-            {nextChapter ? (
-              isNextNewUnit && nextUnit ? (
-                <>
-                  Start {nextUnit.numberLabel}: {nextUnit.shortTitle}
-                  <ArrowRight className="h-4 w-4" />
-                </>
-              ) : (
-                <>
-                  Continue to Ch. {String(nextChapter.id).padStart(2, '0')}:{' '}
-                  {nextChapter.shortTitle}
-                  <ArrowRight className="h-4 w-4" />
-                </>
-              )
-            ) : (
-              <>
-                Open Full Python Datasets
-                <ArrowRight className="h-4 w-4" />
-              </>
-            )}
-          </button>
-        </div>
+        <button
+          type="button"
+          onClick={() => setActiveSection('quiz')}
+          className="inline-flex items-center gap-2 rounded-lg bg-blue-700 dark:bg-blue-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-blue-800 dark:hover:bg-blue-500 transition-colors cursor-pointer"
+        >
+          <ClipboardCheck className="h-4 w-4" />
+          Continue to 04. Class Quiz
+          <ArrowRight className="h-4 w-4" />
+        </button>
       </div>
     </div>
   );
