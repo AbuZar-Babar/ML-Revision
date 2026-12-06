@@ -168,51 +168,108 @@ export function Stage7SVMIdeaSvg() {
   );
 }
 
-/* Chapter 10: Ensemble Wisdom of Crowds (3 trees voting into 1 stable prediction) */
+/* Chapter 11: Three Ensemble Architectures (Parallel, Sequential, Meta-Level) */
 export function Stage10EnsembleIdeaSvg() {
   return (
     <svg
       viewBox="0 0 420 190"
       className="w-full h-auto"
       role="img"
-      aria-label="Three diverse trees combining votes into a stable ensemble prediction"
+      aria-label="Three ensemble architectures: Parallel Voting and Bagging, Sequential AdaBoost and GBDT, and Meta-Level Stacking and Blending"
     >
       <rect x={14} y={14} width={392} height={162} rx={10} className="fill-white dark:fill-slate-900 stroke-slate-200 dark:stroke-slate-800" />
-      <text x={210} y={34} textAnchor="middle" className="fill-slate-700 dark:fill-slate-300 text-[10px] font-mono font-semibold">
-        Diverse Trees Vote Together → Stable Ensemble Consensus
+      <text x={210} y={32} textAnchor="middle" className="fill-slate-700 dark:fill-slate-300 text-[9.5px] font-mono font-semibold">
+        3 Ensemble Families: Parallel · Sequential · Meta-Level
       </text>
 
-      {[
-        { y: 64, label: 'Tree 1', vote: 'Class 1', color: '#1d4ed8' },
-        { y: 102, label: 'Tree 2', vote: 'Class 1', color: '#1d4ed8' },
-        { y: 140, label: 'Tree 3', vote: 'Class 0', color: '#dc2626' },
-      ].map((t, i) => (
-        <motion.g
-          key={t.label}
-          initial={{ opacity: 0, x: -12 }}
-          animate={{ opacity: 1, x: 0 }}
-          transition={{ duration: 0.35, delay: i * 0.16 }}
-        >
-          <rect x={44} y={t.y - 14} width={116} height={28} rx={6} className="fill-slate-50 dark:fill-slate-950 stroke-slate-300 dark:stroke-slate-700" />
-          <text x={102} y={t.y + 4} textAnchor="middle" className="fill-slate-800 dark:fill-slate-200 text-[10px] font-mono font-semibold">
-            {t.label} → {t.vote}
-          </text>
-          <line x1={160} y1={t.y} x2={252} y2={102} stroke={t.color} strokeWidth={2} strokeOpacity={0.7} />
-        </motion.g>
-      ))}
-
+      {/* Column 1: Parallel (Voting / Bagging) */}
       <motion.g
-        initial={{ scale: 0.85, opacity: 0 }}
-        animate={{ scale: 1, opacity: 1 }}
-        transition={{ delay: 0.65, duration: 0.35 }}
-        style={{ transformOrigin: '322px 102px' }}
+        initial={{ opacity: 0, y: 6 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.3 }}
       >
-        <rect x={254} y={76} width={132} height={52} rx={10} fill="#1d4ed8" />
-        <text x={320} y={98} textAnchor="middle" className="fill-white text-[10px] font-mono">
-          Majority Vote (2/3)
+        <rect x={24} y={42} width={118} height={124} rx={8} className="fill-blue-50/60 dark:fill-blue-950/30 stroke-blue-200 dark:stroke-blue-900" />
+        <text x={83} y={56} textAnchor="middle" className="fill-blue-700 dark:fill-blue-400 text-[8.5px] font-mono font-bold">
+          1. PARALLEL
         </text>
-        <text x={320} y={116} textAnchor="middle" className="fill-white text-[12px] font-display font-bold">
-          Class 1 Wins
+        <text x={83} y={67} textAnchor="middle" className="fill-slate-500 dark:fill-slate-400 text-[7.5px] font-mono">
+          Voting · Bagging
+        </text>
+        {[46, 83, 120].map((cx, idx) => (
+          <g key={cx}>
+            <rect x={cx - 13} y={76} width={26} height={18} rx={4} className="fill-white dark:fill-slate-900 stroke-blue-300 dark:stroke-blue-700" />
+            <text x={cx} y={88} textAnchor="middle" className="fill-slate-700 dark:fill-slate-200 text-[8px] font-mono font-semibold">
+              M{idx + 1}
+            </text>
+            <line x1={cx} y1={94} x2={83} y2={116} stroke="#1d4ed8" strokeWidth={1.3} strokeOpacity={0.7} />
+          </g>
+        ))}
+        <rect x={41} y={116} width={84} height={22} rx={5} fill="#1d4ed8" />
+        <text x={83} y={130} textAnchor="middle" className="fill-white text-[8px] font-mono font-semibold">
+          Vote / Avg
+        </text>
+        <text x={83} y={154} textAnchor="middle" className="fill-blue-700 dark:fill-blue-400 text-[7.5px] font-mono">
+          Cuts Variance
+        </text>
+      </motion.g>
+
+      {/* Column 2: Sequential (AdaBoost / GBDT) */}
+      <motion.g
+        initial={{ opacity: 0, y: 6 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.3, delay: 0.15 }}
+      >
+        <rect x={151} y={42} width={118} height={124} rx={8} className="fill-purple-50/60 dark:fill-purple-950/30 stroke-purple-200 dark:stroke-purple-900" />
+        <text x={210} y={56} textAnchor="middle" className="fill-purple-700 dark:fill-purple-400 text-[8.5px] font-mono font-bold">
+          2. SEQUENTIAL
+        </text>
+        <text x={210} y={67} textAnchor="middle" className="fill-slate-500 dark:fill-slate-400 text-[7.5px] font-mono">
+          AdaBoost · GBDT
+        </text>
+        {[
+          { y: 76, label: 'f₁ (Base)' },
+          { y: 101, label: 'f₂ (Err/Res)' },
+          { y: 126, label: 'f₃ (+η·w*)' },
+        ].map((step, i) => (
+          <g key={step.label}>
+            <rect x={166} y={step.y} width={88} height={17} rx={4} className="fill-white dark:fill-slate-900 stroke-purple-300 dark:stroke-purple-700" />
+            <text x={210} y={step.y + 11.5} textAnchor="middle" className="fill-slate-700 dark:fill-slate-200 text-[7.5px] font-mono font-semibold">
+              {step.label}
+            </text>
+            {i < 2 && (
+              <line x1={210} y1={step.y + 17} x2={210} y2={step.y + 25} stroke="#9333ea" strokeWidth={1.4} />
+            )}
+          </g>
+        ))}
+        <text x={210} y={154} textAnchor="middle" className="fill-purple-700 dark:fill-purple-400 text-[7.5px] font-mono">
+          Cuts Bias
+        </text>
+      </motion.g>
+
+      {/* Column 3: Meta-Level (Stacking / Blending) */}
+      <motion.g
+        initial={{ opacity: 0, y: 6 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.3, delay: 0.3 }}
+      >
+        <rect x={278} y={42} width={118} height={124} rx={8} className="fill-emerald-50/60 dark:fill-emerald-950/30 stroke-emerald-200 dark:stroke-emerald-900" />
+        <text x={337} y={56} textAnchor="middle" className="fill-emerald-700 dark:fill-emerald-400 text-[8.5px] font-mono font-bold">
+          3. META-LEVEL
+        </text>
+        <text x={337} y={67} textAnchor="middle" className="fill-slate-500 dark:fill-slate-400 text-[7.5px] font-mono">
+          Stacking · Blending
+        </text>
+        <rect x={292} y={76} width={90} height={20} rx={4} className="fill-white dark:fill-slate-900 stroke-emerald-300 dark:stroke-emerald-700" />
+        <text x={337} y={89} textAnchor="middle" className="fill-slate-700 dark:fill-slate-200 text-[7.5px] font-mono font-semibold">
+          OOF / Holdout Pₖ
+        </text>
+        <line x1={337} y1={96} x2={337} y2={114} stroke="#059669" strokeWidth={1.5} />
+        <rect x={292} y={114} width={90} height={24} rx={5} fill="#059669" />
+        <text x={337} y={129} textAnchor="middle" className="fill-white text-[8px] font-mono font-semibold">
+          Meta σ(Σ wₖPₖ)
+        </text>
+        <text x={337} y={154} textAnchor="middle" className="fill-emerald-700 dark:fill-emerald-400 text-[7.5px] font-mono">
+          Learns Trust wₖ
         </text>
       </motion.g>
     </svg>

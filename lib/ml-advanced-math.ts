@@ -704,6 +704,502 @@ export function fitAdaBoostStumps(
 }
 
 // ============================================================
+// Chapter 11 (Extended): Voting, GBDT/XGBoost, Stacking & Blending
+// ============================================================
+
+function clampProb(p: number): number {
+  return Math.max(1e-6, Math.min(1 - 1e-6, p));
+}
+
+function sigmoidNum(z: number): number {
+  if (z > 25) return 1 - 1e-10;
+  if (z < -25) return 1e-10;
+  return 1 / (1 + Math.exp(-z));
+}
+
+function evalProbAccuracy(
+  pts: Point2D[],
+  predictProb: (x: number, y: number) => number
+): number {
+  if (pts.length === 0) return 0;
+  let ok = 0;
+  for (const p of pts) {
+    const pred = predictProb(p.x, p.y) >= 0.5 ? 1 : 0;
+    if (pred === p.label) ok++;
+  }
+  return ok / pts.length;
+}
+
+function predictTreeLeafProb(node: DecisionTreeNode, x: number, y: number): number {
+  let cur: DecisionTreeNode = node;
+  while (!cur.isLeaf && cur.splitAxis && cur.splitValue !== undefined) {
+    const val = cur.splitAxis === 'x' ? x : y;
+    if (val <= cur.splitValue && cur.left) {
+      cur = cur.left;
+    } else if (cur.right) {
+      cur = cur.right;
+    } else {
+      break;
+    }
+  }
+  return (cur.count1 + 0.5) / (cur.count0 + cur.count1 + 1);
+}
+
+function fitLogistic2D(
+  pts: Point2D[],
+  iterations = 140,
+  lr = 0.25,
+  l2 = 0.02
+): (x: number, y: number) => number {
+  const n = Math.max(1, pts.length);
+  let w0 = 0;
+  let w1 = 0;
+  let w2 = 0;
+  for (let it = 0; it < iterations; it++) {
+    let g0 = 0;
+    let g1 = 0;
+    let g2 = 0;
+    for (const p of pts) {
+      const nx = (p.x - 5) / 3;
+      const ny = (p.y - 5) / 3;
+      const prob = sigmoidNum(w0 + w1 * nx + w2 * ny);
+      const err = prob - (p.label ?? 0);
+      g0 += err;
+      g1 += err * nx;
+      g2 += err * ny;
+    }
+    w0 -= lr * (g0 / n);
+    w1 -= lr * (g1 / n + l2 * w1);
+    w2 -= lr * (g2 / n + l2 * w2);
+  }
+  return (x: number, y: number) =>
+    sigmoidNum(w0 + w1 * ((x - 5) / 3) + w2 * ((y - 5) / 3));
+}
+
+function predictKNNProb(
+  trainPts: Point2D[],
+  x: number,
+  y: number,
+  k = 5
+): number {
+  if (trainPts.length === 0) return 0.5;
+  const dists = trainPts.map((p) => {
+    const dx = p.x - x;
+    const dy = p.y - y;
+    return { d2: dx * dx + dy * dy, label: p.label ?? 0 };
+  });
+  dists.sort((a, b) => a.d2 - b.d2);
+  const topK = dists.slice(0, Math.min(k, dists.length));
+  let wSum = 0;
+  let posSum = 0;
+  for (const item of topK) {
+    const w = 1 / (Math.sqrt(item.d2) + 0.15);
+    wSum += w;
+    posSum += w * item.label;
+  }
+  return wSum > 0 ? posSum / wSum : 0.5;
+}
+
+const BASE_LEARNER_NAMES: [string, string, string] = [
+  'Logistic',
+  'Tree (d=3)',
+  'KNN (k=5)',
+];
+
+function fitDiverseBaseLearners(trainSub: Point2D[]): {
+  names: [string, string, string];
+  predictProbs: (x: number, y: number) => [number, number, number];
+} {
+  const predLog = fitLogistic2D(trainSub);
+  const tree = buildDecisionTree(trainSub, 3);
+  const predTree = (x: number, y: number) => predictTreeLeafProb(tree, x, y);
+  const predKnn = (x: number, y: number) => predictKNNProb(trainSub, x, y, 5);
+  return {
+    names: BASE_LEARNER_NAMES,
+    predictProbs: (x: number, y: number) => [
+      predLog(x, y),
+      predTree(x, y),
+      predKnn(x, y),
+    ],
+  };
+}
+
+function fitLogisticMeta(
+  features: [number, number, number][],
+  labels: number[],
+  l2 = 0.05
+): { weights: [number, number, number]; bias: number; predict: (p: [number, number, number]) => number } {
+  const n = Math.max(1, features.length);
+  const w: [number, number, number] = [0.5, 0.5, 0.5];
+  let b = -0.75;
+  const lr = 0.45;
+  for (let it = 0; it < 260; it++) {
+    let gb = 0;
+    const gw: [number, number, number] = [0, 0, 0];
+    for (let i = 0; i < n; i++) {
+      const z = b + w[0] * features[i][0] + w[1] * features[i][1] + w[2] * features[i][2];
+      const err = sigmoidNum(z) - labels[i];
+      gb += err;
+      gw[0] += err * features[i][0];
+      gw[1] += err * features[i][1];
+      gw[2] += err * features[i][2];
+    }
+    b -= lr * (gb / n);
+    for (let j = 0; j < 3; j++) {
+      w[j] -= lr * (gw[j] / n + l2 * w[j]);
+    }
+  }
+  return {
+    weights: w,
+    bias: b,
+    predict: (p: [number, number, number]) =>
+      sigmoidNum(b + w[0] * p[0] + w[1] * p[1] + w[2] * p[2]),
+  };
+}
+
+export type VotingType = 'hard' | 'soft';
+
+export interface VotingBreakdown {
+  probs: [number, number, number];
+  hardVotes: [number, number, number];
+  finalProb: number;
+  finalLabel: 0 | 1;
+}
+
+export function fitVotingEnsemble(
+  train: Point2D[],
+  votingType: VotingType
+): {
+  votingType: VotingType;
+  learnerNames: [string, string, string];
+  predictBreakdown: (x: number, y: number) => VotingBreakdown;
+  predictProb: (x: number, y: number) => number;
+  disagreementRate: number;
+  trainAcc: number;
+  testAcc: (test: Point2D[]) => number;
+} {
+  const base = fitDiverseBaseLearners(train);
+
+  const predictBreakdown = (x: number, y: number): VotingBreakdown => {
+    const probs = base.predictProbs(x, y);
+    const hardVotes: [number, number, number] = [
+      probs[0] >= 0.5 ? 1 : 0,
+      probs[1] >= 0.5 ? 1 : 0,
+      probs[2] >= 0.5 ? 1 : 0,
+    ];
+    const finalProb =
+      votingType === 'hard'
+        ? (hardVotes[0] + hardVotes[1] + hardVotes[2]) / 3
+        : (probs[0] + probs[1] + probs[2]) / 3;
+    const finalLabel: 0 | 1 = finalProb >= 0.5 ? 1 : 0;
+    return { probs, hardVotes, finalProb, finalLabel };
+  };
+
+  const predictProb = (x: number, y: number) => predictBreakdown(x, y).finalProb;
+
+  let disagreements = 0;
+  for (const p of train) {
+    const { hardVotes } = predictBreakdown(p.x, p.y);
+    const sum = hardVotes[0] + hardVotes[1] + hardVotes[2];
+    if (sum === 1 || sum === 2) disagreements++;
+  }
+
+  return {
+    votingType,
+    learnerNames: base.names,
+    predictBreakdown,
+    predictProb,
+    disagreementRate: train.length > 0 ? disagreements / train.length : 0,
+    trainAcc: evalProbAccuracy(train, predictProb),
+    testAcc: (test: Point2D[]) => evalProbAccuracy(test, predictProb),
+  };
+}
+
+interface GbdtTreeNode {
+  isLeaf: boolean;
+  weight: number;
+  axis?: 'x' | 'y';
+  threshold?: number;
+  left?: GbdtTreeNode;
+  right?: GbdtTreeNode;
+}
+
+function buildGbdtTree(
+  pts: Point2D[],
+  negGrads: number[],
+  hessians: number[],
+  indices: number[],
+  depth: number,
+  maxDepth: number,
+  lambdaReg: number
+): GbdtTreeNode {
+  let gSum = 0;
+  let hSum = 0;
+  for (const idx of indices) {
+    gSum += negGrads[idx];
+    hSum += hessians[idx];
+  }
+  const leafWeight = gSum / (hSum + lambdaReg + 1e-6);
+
+  if (depth >= maxDepth || indices.length < 4) {
+    return { isLeaf: true, weight: leafWeight };
+  }
+
+  const parentScore = (gSum * gSum) / (hSum + lambdaReg + 1e-6);
+  let bestGain = 0;
+  let bestAxis: 'x' | 'y' = 'x';
+  let bestThreshold = 5;
+  let bestLeft: number[] = [];
+  let bestRight: number[] = [];
+
+  for (const axis of ['x', 'y'] as const) {
+    const sorted = [...indices].sort((a, b) => pts[a][axis] - pts[b][axis]);
+    let gL = 0;
+    let hL = 0;
+    for (let i = 0; i < sorted.length - 1; i++) {
+      const idx = sorted[i];
+      gL += negGrads[idx];
+      hL += hessians[idx];
+      const nextIdx = sorted[i + 1];
+      if (Math.abs(pts[nextIdx][axis] - pts[idx][axis]) < 1e-4) continue;
+      if (i + 1 < 2 || sorted.length - (i + 1) < 2) continue;
+
+      const gR = gSum - gL;
+      const hR = hSum - hL;
+      const gain =
+        0.5 *
+        ((gL * gL) / (hL + lambdaReg + 1e-6) +
+          (gR * gR) / (hR + lambdaReg + 1e-6) -
+          parentScore);
+      if (gain > bestGain) {
+        bestGain = gain;
+        bestAxis = axis;
+        bestThreshold = (pts[idx][axis] + pts[nextIdx][axis]) / 2;
+        bestLeft = sorted.slice(0, i + 1);
+        bestRight = sorted.slice(i + 1);
+      }
+    }
+  }
+
+  if (bestGain <= 1e-4 || bestLeft.length === 0 || bestRight.length === 0) {
+    return { isLeaf: true, weight: leafWeight };
+  }
+
+  return {
+    isLeaf: false,
+    weight: leafWeight,
+    axis: bestAxis,
+    threshold: bestThreshold,
+    left: buildGbdtTree(pts, negGrads, hessians, bestLeft, depth + 1, maxDepth, lambdaReg),
+    right: buildGbdtTree(pts, negGrads, hessians, bestRight, depth + 1, maxDepth, lambdaReg),
+  };
+}
+
+function predictGbdtTree(node: GbdtTreeNode, x: number, y: number): number {
+  let cur = node;
+  while (!cur.isLeaf && cur.axis && cur.threshold !== undefined) {
+    const val = cur.axis === 'x' ? x : y;
+    if (val <= cur.threshold && cur.left) {
+      cur = cur.left;
+    } else if (cur.right) {
+      cur = cur.right;
+    } else {
+      break;
+    }
+  }
+  return cur.weight;
+}
+
+export function fitGradientBoosting(
+  train: Point2D[],
+  rounds: number,
+  learningRate: number,
+  lambdaReg: number
+): {
+  rounds: number;
+  learningRate: number;
+  lambdaReg: number;
+  baseLogOdds: number;
+  residuals: number[];
+  meanAbsResidual: number;
+  predictProb: (x: number, y: number) => number;
+  trainAcc: number;
+  testAcc: (test: Point2D[]) => number;
+} {
+  const n = train.length;
+  const posCount = train.filter((p) => p.label === 1).length;
+  const pBar = clampProb(n > 0 ? posCount / n : 0.5);
+  const baseLogOdds = Math.log(pBar / (1 - pBar));
+
+  const F = new Array<number>(n).fill(baseLogOdds);
+  const trees: GbdtTreeNode[] = [];
+  const allIndices = train.map((_, i) => i);
+
+  for (let m = 0; m < rounds; m++) {
+    const negGrads = new Array<number>(n);
+    const hessians = new Array<number>(n);
+    for (let i = 0; i < n; i++) {
+      const p = sigmoidNum(F[i]);
+      negGrads[i] = (train[i].label ?? 0) - p;
+      hessians[i] = Math.max(1e-4, p * (1 - p));
+    }
+    const tree = buildGbdtTree(train, negGrads, hessians, allIndices, 0, 2, lambdaReg);
+    trees.push(tree);
+    for (let i = 0; i < n; i++) {
+      F[i] += learningRate * predictGbdtTree(tree, train[i].x, train[i].y);
+    }
+  }
+
+  const residuals = train.map((pt, i) => (pt.label ?? 0) - sigmoidNum(F[i]));
+  const meanAbsResidual =
+    residuals.length > 0
+      ? residuals.reduce((s, r) => s + Math.abs(r), 0) / residuals.length
+      : 0;
+
+  const predictProb = (x: number, y: number) => {
+    let score = baseLogOdds;
+    for (const tree of trees) {
+      score += learningRate * predictGbdtTree(tree, x, y);
+    }
+    return sigmoidNum(score);
+  };
+
+  return {
+    rounds,
+    learningRate,
+    lambdaReg,
+    baseLogOdds,
+    residuals,
+    meanAbsResidual,
+    predictProb,
+    trainAcc: evalProbAccuracy(train, predictProb),
+    testAcc: (test: Point2D[]) => evalProbAccuracy(test, predictProb),
+  };
+}
+
+export function fitStackingEnsemble(
+  train: Point2D[],
+  kFolds: number,
+  leakyMode: boolean
+): {
+  kFolds: number;
+  leakyMode: boolean;
+  metaWeights: { name: string; weight: number }[];
+  metaBias: number;
+  oofAcc: number;
+  predictProb: (x: number, y: number) => number;
+  trainAcc: number;
+  testAcc: (test: Point2D[]) => number;
+} {
+  const n = train.length;
+  const folds = Math.max(2, Math.min(8, kFolds));
+  const metaFeatures: [number, number, number][] = new Array(n);
+  const labels = train.map((p) => p.label ?? 0);
+
+  if (leakyMode) {
+    const fullBase = fitDiverseBaseLearners(train);
+    for (let i = 0; i < n; i++) {
+      metaFeatures[i] = fullBase.predictProbs(train[i].x, train[i].y);
+    }
+  } else {
+    for (let f = 0; f < folds; f++) {
+      const foldTrain = train.filter((_, i) => i % folds !== f);
+      const foldBase = fitDiverseBaseLearners(foldTrain);
+      for (let i = 0; i < n; i++) {
+        if (i % folds === f) {
+          metaFeatures[i] = foldBase.predictProbs(train[i].x, train[i].y);
+        }
+      }
+    }
+  }
+
+  const meta = fitLogisticMeta(metaFeatures, labels, 0.05);
+  const fullBase = fitDiverseBaseLearners(train);
+
+  let oofOk = 0;
+  for (let i = 0; i < n; i++) {
+    const pred = meta.predict(metaFeatures[i]) >= 0.5 ? 1 : 0;
+    if (pred === labels[i]) oofOk++;
+  }
+  const oofAcc = n > 0 ? oofOk / n : 0;
+
+  const predictProb = (x: number, y: number) =>
+    meta.predict(fullBase.predictProbs(x, y));
+
+  return {
+    kFolds: folds,
+    leakyMode,
+    metaWeights: BASE_LEARNER_NAMES.map((name, idx) => ({
+      name,
+      weight: meta.weights[idx],
+    })),
+    metaBias: meta.bias,
+    oofAcc,
+    predictProb,
+    trainAcc: evalProbAccuracy(train, predictProb),
+    testAcc: (test: Point2D[]) => evalProbAccuracy(test, predictProb),
+  };
+}
+
+export function fitBlendingEnsemble(
+  train: Point2D[],
+  holdoutRatio: number
+): {
+  holdoutRatio: number;
+  isHoldout: boolean[];
+  baseCount: number;
+  holdoutCount: number;
+  metaWeights: { name: string; weight: number }[];
+  metaBias: number;
+  holdoutAcc: number;
+  predictProb: (x: number, y: number) => number;
+  trainAcc: number;
+  testAcc: (test: Point2D[]) => number;
+} {
+  const n = train.length;
+  const ratio = Math.max(0.15, Math.min(0.55, holdoutRatio));
+  const indices = train.map((_, i) => i);
+  const rand = seededRand(311);
+  for (let i = indices.length - 1; i > 0; i--) {
+    const j = Math.floor(rand() * (i + 1));
+    const tmp = indices[i];
+    indices[i] = indices[j];
+    indices[j] = tmp;
+  }
+
+  const holdoutCount = Math.max(4, Math.min(n - 6, Math.round(n * ratio)));
+  const holdoutSet = new Set<number>(indices.slice(0, holdoutCount));
+  const isHoldout = train.map((_, i) => holdoutSet.has(i));
+
+  const baseTrain = train.filter((_, i) => !holdoutSet.has(i));
+  const holdoutVal = train.filter((_, i) => holdoutSet.has(i));
+
+  const base = fitDiverseBaseLearners(baseTrain);
+  const valFeatures = holdoutVal.map((p) => base.predictProbs(p.x, p.y));
+  const valLabels = holdoutVal.map((p) => p.label ?? 0);
+
+  const meta = fitLogisticMeta(valFeatures, valLabels, 0.05);
+  const predictProb = (x: number, y: number) =>
+    meta.predict(base.predictProbs(x, y));
+
+  return {
+    holdoutRatio: ratio,
+    isHoldout,
+    baseCount: baseTrain.length,
+    holdoutCount: holdoutVal.length,
+    metaWeights: BASE_LEARNER_NAMES.map((name, idx) => ({
+      name,
+      weight: meta.weights[idx],
+    })),
+    metaBias: meta.bias,
+    holdoutAcc: evalProbAccuracy(holdoutVal, predictProb),
+    predictProb,
+    trainAcc: evalProbAccuracy(baseTrain, predictProb),
+    testAcc: (test: Point2D[]) => evalProbAccuracy(test, predictProb),
+  };
+}
+
+// ============================================================
 // Chapter 12: Dimensionality Reduction & Exact 2D PCA
 // ============================================================
 

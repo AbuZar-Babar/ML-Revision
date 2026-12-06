@@ -370,37 +370,89 @@ print(f"P(Spam | 'winner free crypto') = {p_spam:.3f}")`,
   },
   11: {
     chapterId: 11,
-    filename: 'ch11_random_forest_and_boosting.py',
-    framework: 'Scikit-Learn',
-    summary: 'Compare a single Decision Tree against Bagged Random Forests and AdaBoost.',
+    filename: 'ch11_ensemble_learning_complete.py',
+    framework: 'Scikit-Learn · XGBoost',
+    summary: 'Full ensemble pipeline: Voting (Hard/Soft), Bagging/Random Forest, AdaBoost, GradientBoosting/XGBoost, K-Fold Stacking, and Holdout Blending.',
     labDatasetId: 'play-tennis',
-    code: `from sklearn.datasets import make_moons
+    code: `import numpy as np
+from sklearn.datasets import make_moons
 from sklearn.model_selection import train_test_split
+from sklearn.linear_model import LogisticRegression
 from sklearn.tree import DecisionTreeClassifier
-from sklearn.ensemble import RandomForestClassifier, AdaBoostClassifier
+from sklearn.neighbors import KNeighborsClassifier
+from sklearn.ensemble import (
+    VotingClassifier, BaggingClassifier, RandomForestClassifier,
+    AdaBoostClassifier, GradientBoostingClassifier, StackingClassifier,
+)
+from xgboost import XGBClassifier
 
-X, y = make_moons(n_samples=260, noise=0.28, random_state=42)
-X_tr, X_te, y_tr, y_te = train_test_split(X, y, test_size=0.3, random_state=42)
+X, y = make_moons(n_samples=300, noise=0.28, random_state=42)
+X_tr, X_te, y_tr, y_te = train_test_split(X, y, test_size=0.25, random_state=42)
 
-single = DecisionTreeClassifier(random_state=42).fit(X_tr, y_tr)
-forest = RandomForestClassifier(n_estimators=50, random_state=42).fit(X_tr, y_tr)
-boost  = AdaBoostClassifier(n_estimators=50, random_state=42).fit(X_tr, y_tr)
+# 1. Heterogeneous Voting (Hard vs Soft)
+base_learners = [
+    ('lr', LogisticRegression()),
+    ('dt', DecisionTreeClassifier(max_depth=4, random_state=42)),
+    ('knn', KNeighborsClassifier(n_neighbors=5)),
+]
+soft_vote = VotingClassifier(estimators=base_learners, voting='soft').fit(X_tr, y_tr)
 
-print("Single Tree Test Acc:  ", round(single.score(X_te, y_te), 3))
-print("Random Forest Test Acc:", round(forest.score(X_te, y_te), 3))
-print("AdaBoost Test Acc:     ", round(boost.score(X_te, y_te), 3))`,
+# 2. Bagging & Random Forest (parallel variance reduction)
+bagging = BaggingClassifier(DecisionTreeClassifier(), n_estimators=50, random_state=42).fit(X_tr, y_tr)
+forest  = RandomForestClassifier(n_estimators=50, oob_score=True, random_state=42).fit(X_tr, y_tr)
+
+# 3. Sequential Boosting (AdaBoost, GBDT & XGBoost)
+adaboost = AdaBoostClassifier(n_estimators=50, random_state=42).fit(X_tr, y_tr)
+gbdt     = GradientBoostingClassifier(n_estimators=80, learning_rate=0.1, random_state=42).fit(X_tr, y_tr)
+xgb      = XGBClassifier(n_estimators=80, learning_rate=0.1, reg_lambda=1.0, eval_metric='logloss', random_state=42).fit(X_tr, y_tr)
+
+# 4. Stacking (K-Fold Out-Of-Fold meta-features)
+stack = StackingClassifier(
+    estimators=base_learners,
+    final_estimator=LogisticRegression(),
+    cv=5,
+).fit(X_tr, y_tr)
+
+# 5. Manual Blending (single holdout split for meta-learner)
+X_base, X_val, y_base, y_val = train_test_split(X_tr, y_tr, test_size=0.3, random_state=42)
+fitted = [clf.fit(X_base, y_base) for _, clf in base_learners]
+Z_val  = np.column_stack([clf.predict_proba(X_val)[:, 1] for clf in fitted])
+Z_te   = np.column_stack([clf.predict_proba(X_te)[:, 1]  for clf in fitted])
+blend_meta = LogisticRegression().fit(Z_val, y_val)
+
+print("Soft Voting:", round(soft_vote.score(X_te, y_te), 3), "| RF:", round(forest.score(X_te, y_te), 3))
+print("GBDT:       ", round(gbdt.score(X_te, y_te), 3),      "| XGB:", round(xgb.score(X_te, y_te), 3))
+print("Stacking:   ", round(stack.score(X_te, y_te), 3),     "| Blending:", round(blend_meta.score(Z_te, y_te), 3))`,
     annotations: [
       {
         id: 'c11-1',
-        label: 'RandomForest (Bagging)',
-        lineHint: 'Line 10',
-        explanation: 'Trains 50 trees in parallel on bootstrapped samples and averages votes to slash variance.',
+        label: 'VotingClassifier (Hard vs Soft)',
+        lineHint: 'Line 20',
+        explanation: 'Combines diverse model families; voting="soft" averages predicted probabilities instead of binary 0/1 votes.',
       },
       {
         id: 'c11-2',
-        label: 'AdaBoost (Boosting)',
-        lineHint: 'Line 11',
-        explanation: 'Trains weak stumps sequentially, up-weighting mistakes from previous rounds to slash bias.',
+        label: 'Bagging & RandomForest',
+        lineHint: 'Lines 23–24',
+        explanation: 'Trains parallel trees on bootstrapped samples (with √d feature subsampling in RF) to cut variance.',
+      },
+      {
+        id: 'c11-3',
+        label: 'AdaBoost vs GBDT / XGBoost',
+        lineHint: 'Lines 27–29',
+        explanation: 'AdaBoost reweights misclassified points; GBDT & XGBoost fit residual gradients with shrinkage learning_rate and L2 reg_lambda.',
+      },
+      {
+        id: 'c11-4',
+        label: 'Stacking (cv=5 OOF)',
+        lineHint: 'Lines 32–36',
+        explanation: 'Uses 5-fold out-of-fold predictions so the meta-learner never trains on leaked in-sample predictions.',
+      },
+      {
+        id: 'c11-5',
+        label: 'Manual Blending Split',
+        lineHint: 'Lines 39–43',
+        explanation: 'Holds out a single validation split (30%) for the meta-learner—faster than K-fold stacking, but base models see less data.',
       },
     ],
   },

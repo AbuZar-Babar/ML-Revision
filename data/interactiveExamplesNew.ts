@@ -173,27 +173,42 @@ export const NEW_STAGE_INTERACTIVE_EXAMPLES: Record<number, StageInteractiveExam
 
   10: {
     stageId: 10,
-    title: 'Ensemble Variance Reduction & AdaBoost Stump Weighting',
+    title: 'Ensemble Math: Voting Tie-Break, Bagging Variance & GBDT Shrinkage',
     prompt:
-      'Compare how growing a Random Forest shrinks variance (~σ²/M) and how AdaBoost assigns voting trust α to a weak learner based on its error rate ε.',
+      'Explore how Forest size (M) shrinks variance, how AdaBoost weights stumps by error (ε), how Soft Voting breaks a 2-vs-1 Hard Voting tie, and how GBDT/XGBoost shrinkage (η, λ) scales residual updates.',
     inputs: [
       { key: 'trees', label: 'Forest Size (Trees)', symbol: 'M', min: 1, max: 25, step: 1 },
       { key: 'err', label: 'Weak Stump Error Rate', symbol: 'ε', min: 0.05, max: 0.48, step: 0.01 },
+      { key: 'conf', label: '3rd Voter Confidence', symbol: 'p₃', min: 0.52, max: 0.98, step: 0.02 },
+      { key: 'eta', label: 'GBDT Learning Rate', symbol: 'η', min: 0.05, max: 1.0, step: 0.05 },
+      { key: 'lambda', label: 'XGBoost L2 Penalty', symbol: 'λ', min: 0.0, max: 5.0, step: 0.5 },
     ],
     presets: [
-      { id: 'single-tree', title: 'Single Unstable Tree', subtitle: 'M = 1, high prediction variance', values: { trees: 1, err: 0.35 } },
-      { id: 'forest-15', title: '15-Tree Random Forest', subtitle: 'Dramatic variance collapse', values: { trees: 15, err: 0.20 } },
-      { id: 'strong-stump', title: 'Accurate Boosting Round', subtitle: 'Low ε earns high trust weight α', values: { trees: 20, err: 0.10 } },
+      { id: 'single-tree', title: 'Single Unstable Tree', subtitle: 'M = 1, high prediction variance', values: { trees: 1, err: 0.35, conf: 0.65, eta: 0.3, lambda: 1.0 } },
+      { id: 'forest-15', title: '15-Tree Random Forest', subtitle: 'Dramatic variance collapse', values: { trees: 15, err: 0.20, conf: 0.70, eta: 0.3, lambda: 1.0 } },
+      { id: 'soft-tiebreak', title: 'Soft Voting Tie-Break', subtitle: '2 borderline 0.44s vs 1 confident 0.92', values: { trees: 15, err: 0.20, conf: 0.92, eta: 0.3, lambda: 1.0 } },
+      { id: 'gbdt-reg', title: 'Regularized GBDT / XGB', subtitle: 'Cautious η = 0.10, strong λ = 3.0', values: { trees: 20, err: 0.15, conf: 0.80, eta: 0.1, lambda: 3.0 } },
     ],
     evaluate: (v) => {
       const m = Math.max(1, Math.round(v.trees ?? 15));
       const eps = Math.min(0.49, Math.max(0.05, v.err ?? 0.2));
+      const p3 = Math.min(0.99, Math.max(0.5, v.conf ?? 0.92));
+      const eta = Math.min(1.0, Math.max(0.05, v.eta ?? 0.3));
+      const lam = Math.max(0, v.lambda ?? 1.0);
+
       const singleVar = 1.0;
-      const rho = 0.15; // realistic tree correlation
+      const rho = 0.15;
       const ensVar = singleVar * (rho + (1 - rho) / m);
       const varDropPct = (1 - ensVar / singleVar) * 100;
       const alpha = 0.5 * Math.log((1 - eps) / eps);
-      const boostFactor = Math.exp(alpha);
+
+      const softMean = (0.44 + 0.44 + p3) / 3;
+      const softWins = softMean >= 0.5;
+
+      const G = 1.6;
+      const H = 0.6;
+      const wLeaf = G / (H + lam);
+      const gbdtStep = eta * wLeaf;
 
       return {
         steps: [
@@ -204,23 +219,25 @@ export const NEW_STAGE_INTERACTIVE_EXAMPLES: Record<number, StageInteractiveExam
             highlight: m >= 10 ? 'success' : 'amber',
           },
           {
-            label: 'AdaBoost Stump Voting Weight α = ½ ln((1−ε)/ε)',
-            math: `α = 0.5 × ln(${(1 - eps).toFixed(2)} / ${eps.toFixed(2)}) = +${alpha.toFixed(3)}`,
-            note: 'A stump near 50% random guessing gets α ≈ 0; an accurate stump earns strong voting power.',
-            highlight: 'primary',
+            label: 'Hard vs. Soft Voting on [0.44, 0.44, p₃]',
+            math: `Hard: [0, 0, 1] → Class 0  |  Soft: (0.44 + 0.44 + ${p3.toFixed(2)})/3 = ${softMean.toFixed(3)} → Class ${softWins ? 1 : 0}`,
+            note: softWins
+              ? 'Soft Voting flips the decision to Class 1 because the 3rd model’s confidence outweighs two 0.44 guesses.'
+              : 'When p₃ is low, both Hard and Soft Voting agree on Class 0.',
+            highlight: softWins ? 'primary' : 'amber',
           },
           {
-            label: 'Hard-Sample Upweighting for Next Round',
-            math: `Misclassified point weight multiplier = exp(+${alpha.toFixed(2)}) = ${boostFactor.toFixed(2)}×`,
-            note: 'Next round’s stump focuses sharply on the points missed in this round.',
+            label: 'AdaBoost α & GBDT/XGBoost Leaf Step (G=1.6, H=0.6)',
+            math: `AdaBoost α = ${alpha.toFixed(2)}  |  XGB w* = 1.6 / (0.6 + ${lam.toFixed(1)}) = ${wLeaf.toFixed(2)} → ΔF = η·w* = +${gbdtStep.toFixed(2)}`,
+            note: 'Lower η and higher L2 penalty λ keep sequential residual steps smooth against noisy points.',
             highlight: 'success',
           },
         ],
-        resultBadge: m === 1 ? 'Single Tree (High Variance)' : `${m}-Tree Ensemble`,
-        resultMetric: `−${varDropPct.toFixed(0)}% Var · α = ${alpha.toFixed(2)}`,
+        resultBadge: softWins ? 'Soft Vote Flipped!' : `${m}-Tree Ensemble`,
+        resultMetric: `−${varDropPct.toFixed(0)}% Var · ΔF = +${gbdtStep.toFixed(2)}`,
         resultTone: m >= 10 ? 'success' : 'amber',
         conclusion:
-          'Bagging averages parallel diverse trees to eliminate variance, while Boosting upweights hard examples sequentially to eliminate bias.',
+          'Parallel Voting/Bagging stabilizes predictions, while AdaBoost/GBDT/XGBoost step sequentially along errors or regularized residuals.',
       };
     },
   },

@@ -298,22 +298,22 @@ export const CURRICULUM_STAGES: StageMeta[] = [
     unitId: 4,
     numberLabel: 'Chapter 11',
     shortTitle: 'Ensemble Learning',
-    title: 'Ensemble Learning (Random Forests & Boosting)',
-    category: 'Ensembles · Variance & Bias',
+    title: 'Ensemble Learning (Voting, Bagging, Boosting & Stacking)',
+    category: 'Ensembles · Variance, Bias & Meta-Learning',
     subtitle:
-      'Scale from 1 noisy tree to a 15-tree Random Forest and compare against sequential AdaBoost weighting.',
+      'Compare parallel Voting & Random Forests against sequential AdaBoost & GBDT/XGBoost, plus K-fold Stacking and Holdout Blending.',
     keyTakeaway:
-      'Bagging (Random Forests) averages parallel trees to cut variance; Boosting chains weak stumps on hard mistakes to cut bias.',
-    datasetTag: 'Noisy Clusters · Forest vs. Boost',
+      'Voting & Bagging cut variance in parallel, AdaBoost & GBDT/XGBoost cut bias sequentially on weights or residuals, and Stacking/Blending train a meta-learner on OOF or holdout predictions.',
+    datasetTag: 'Noisy Clusters · 6 Ensemble Families',
     socraticQuestion:
-      'Why is the majority vote of 15 bootstrapped trees smoother and more accurate than a single deep tree?',
+      'Why does Soft Voting often beat Hard Voting, and how does GBDT differ from AdaBoost when fixing errors?',
     followUpQuestion:
-      'How does Boosting treat misclassified points differently from Bagging?',
+      'Why must Stacking generate Out-Of-Fold (OOF) predictions instead of training the meta-learner on in-sample predictions?',
     instructorAnswer:
-      'Averaging diverse trees cancels random variance errors, while Boosting increases sample weights on mistakes so later stumps fix them.',
-    proofLabel: '1 → 15 Trees & Boost',
+      'Soft Voting preserves model confidence to break 2-vs-1 ties; GBDT fits pseudo-residuals (y − p) with learning rate η and L2 penalty λ instead of reweighting points; and OOF predictions prevent base-model memorization from leaking into the meta-learner.',
+    proofLabel: '6-Strategy Ensemble Tour',
     proofDescription:
-      'Scales from 1 overfit tree to 15 averaged trees, then switches to Boosting rounds to show hard-point weighting.',
+      'Walks through Bagging (1 → 15 trees), Soft Voting, AdaBoost, GBDT/XGBoost, K-Fold Stacking, and Holdout Blending.',
   },
   {
     id: 12,

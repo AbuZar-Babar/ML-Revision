@@ -146,6 +146,114 @@ export const UNIT_4_TO_5_QUIZZES: Record<number, QuizQuestion[]> = {
       explanation:
         'Each sample gets predicted by the ~36.8% of trees that never saw it during training—providing a fast, unbiased validation estimate.',
     },
+    {
+      id: 'ch11-q5',
+      tag: 'Hard vs Soft Voting',
+      question:
+        'Three models predict class-1 probabilities `[0.45, 0.45, 0.90]` on a test point. What do Hard Voting and Soft Voting predict respectively?',
+      options: [
+        {
+          id: 'A',
+          text: 'Hard Voting predicts Class 0 (2 votes vs 1), while Soft Voting predicts Class 1 (mean probability 0.60 ≥ 0.50).',
+          feedback:
+            'Correct: Hard Voting discards confidence and counts binary votes [0, 0, 1], whereas Soft Voting preserves the third model’s 0.90 confidence.',
+        },
+        {
+          id: 'B',
+          text: 'Both predict Class 0 because two models are below 0.50.',
+          feedback:
+            'Trap: Soft Voting averages the probabilities (0.45 + 0.45 + 0.90) / 3 = 0.60, which crosses 0.50!',
+        },
+        {
+          id: 'C',
+          text: 'Both predict Class 1 because 0.90 is the highest single score.',
+          feedback:
+            'Trap: Hard Voting converts 0.45 → 0, 0.45 → 0, 0.90 → 1, so Class 0 wins 2-to-1.',
+        },
+        {
+          id: 'D',
+          text: 'Soft Voting refuses to predict because the models disagree.',
+          feedback:
+            'Trap: Soft Voting resolves disagreements by averaging predicted probabilities.',
+        },
+      ],
+      correctOptionId: 'A',
+      hint: 'Convert each probability to a 0/1 vote for Hard Voting, and take the arithmetic mean for Soft Voting.',
+      explanation:
+        'Soft Voting generally outperforms Hard Voting when base classifiers output well-calibrated probabilities, because confident predictions carry more weight than borderline 0.45 guesses.',
+    },
+    {
+      id: 'ch11-q6',
+      tag: 'GBDT & XGBoost Regularization',
+      question:
+        'In Gradient Boosting / XGBoost, how do learning rate `η` and L2 leaf penalty `λ` prevent overfitting compared to unregularized boosting?',
+      options: [
+        {
+          id: 'A',
+          text: 'Learning rate `η` shrinks each tree’s step along the residual gradient, while `λ` in `w* = G / (H + λ)` shrinks extreme leaf weights on small/noisy regions.',
+          feedback:
+            'Correct: Shrinkage (η) slows down residual fitting so later trees refine gently, and L2 regularization (λ) prevents small leaves with low Hessian H from exploding.',
+        },
+        {
+          id: 'B',
+          text: 'Learning rate `η` deletes misclassified training points, while `λ` forces all trees to have depth 1.',
+          feedback:
+            'Trap: GBDT keeps all points and fits pseudo-residuals; λ penalizes leaf weight magnitude rather than fixing tree depth.',
+        },
+        {
+          id: 'C',
+          text: 'Both `η` and `λ` increase the variance of individual trees to match Random Forests.',
+          feedback:
+            'Trap: η and λ regularize sequential boosting to reduce overfitting, not increase variance.',
+        },
+        {
+          id: 'D',
+          text: 'L2 penalty `λ` is only used in K-Means clustering and has no effect on tree leaves.',
+          feedback:
+            'Trap: XGBoost’s exact objective includes `½ λ Σ w_j²` directly in its split gain and leaf weight formula.',
+        },
+      ],
+      correctOptionId: 'A',
+      hint: 'Look at XGBoost’s optimal leaf weight formula `w* = G / (H + λ)` and additive update `F_m = F_{m-1} + η·f_m(x)`.',
+      explanation:
+        'Smaller `η` (e.g. 0.05–0.1) and positive `λ` work together to keep sequential residual steps smooth and resistant to noisy outliers.',
+    },
+    {
+      id: 'ch11-q7',
+      tag: 'Stacking OOF vs Blending',
+      question:
+        'Why does `StackingClassifier` generate Out-Of-Fold (OOF) predictions via K-fold CV instead of training the meta-learner on base predictions over the same training set? And how does Blending differ?',
+      options: [
+        {
+          id: 'A',
+          text: 'In-sample base predictions leak memorized training accuracy to the meta-learner; Stacking avoids leakage using K-fold OOF over all data, while Blending avoids it using a single holdout split.',
+          feedback:
+            'Correct: If a deep tree memorizes training rows in-sample, a leaky meta-learner will give it near-100% weight and fail on test data. OOF and Holdout Blending both keep meta-features out-of-sample.',
+        },
+        {
+          id: 'B',
+          text: 'Stacking uses OOF only to speed up training; Blending uses K-fold CV to train on 100% of data.',
+          feedback:
+            'Trap: Reversed! Blending uses a single holdout split (faster, less data for base models), while Stacking uses K-fold CV.',
+        },
+        {
+          id: 'C',
+          text: 'In-sample meta-features are actually better because the meta-learner sees higher base accuracy.',
+          feedback:
+            'Trap: Inflated in-sample accuracy is classic data leakage—the meta-learner over-trusts overfit base models.',
+        },
+        {
+          id: 'D',
+          text: 'Stacking and Blending are identical to Hard Voting and do not train a meta-learner.',
+          feedback:
+            'Trap: Both Stacking and Blending train a level-2 meta-learner (e.g., Logistic Regression) on base-model outputs.',
+        },
+      ],
+      correctOptionId: 'A',
+      hint: 'Think about what a depth-10 Decision Tree predicts on its own training set vs. on unseen validation rows.',
+      explanation:
+        'Proper Stacking trains base models K times to build leak-free OOF meta-features for the entire training set; Blending trades some training data for simplicity by using one holdout validation split.',
+    },
   ],
   12: [
     {
