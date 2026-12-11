@@ -492,3 +492,256 @@ export function Stage17TransformerIdeaSvg() {
     </svg>
   );
 }
+
+/* Chapter 17: K-Means Assign → Centroid Glide → Converge */
+export function Stage17KMeansIdeaSvg() {
+  return (
+    <svg
+      viewBox="0 0 420 190"
+      className="w-full h-auto"
+      role="img"
+      aria-label="K-Means alternating nearest-centroid assignment and centroid mean update until convergence"
+    >
+      <rect
+        x={14}
+        y={14}
+        width={392}
+        height={162}
+        rx={10}
+        className="fill-white dark:fill-slate-900 stroke-slate-200 dark:stroke-slate-800"
+      />
+      <text
+        x={210}
+        y={34}
+        textAnchor="middle"
+        className="fill-slate-700 dark:fill-slate-300 text-[10px] font-mono font-semibold"
+      >
+        Assign Nearest Centroid → Glide μ to Mean → Repeat
+      </text>
+
+      {/* Cluster 1 dashed halo */}
+      <motion.circle
+        cx={112}
+        cy={118}
+        r={42}
+        fill="#DC2626"
+        fillOpacity={0.08}
+        stroke="#DC2626"
+        strokeDasharray="4 3"
+        strokeWidth={1.6}
+        initial={{ scale: 0.75, opacity: 0.2 }}
+        animate={{ scale: 1, opacity: 1 }}
+        transition={{ duration: 0.7, delay: 0.3 }}
+      />
+      {/* Cluster 2 dashed halo */}
+      <motion.circle
+        cx={308}
+        cy={86}
+        r={42}
+        fill="#2563EB"
+        fillOpacity={0.08}
+        stroke="#2563EB"
+        strokeDasharray="4 3"
+        strokeWidth={1.6}
+        initial={{ scale: 0.75, opacity: 0.2 }}
+        animate={{ scale: 1, opacity: 1 }}
+        transition={{ duration: 0.7, delay: 0.3 }}
+      />
+
+      {/* Cluster 1 points */}
+      {[
+        [90, 128],
+        [94, 102],
+        [128, 130],
+        [130, 102],
+      ].map(([cx, cy], i) => (
+        <circle key={`c1-${i}`} cx={cx} cy={cy} r={5} fill="#DC2626" />
+      ))}
+
+      {/* Cluster 2 points */}
+      {[
+        [286, 98],
+        [288, 72],
+        [326, 98],
+        [328, 72],
+      ].map(([cx, cy], i) => (
+        <circle key={`c2-${i}`} cx={cx} cy={cy} r={5} fill="#2563EB" />
+      ))}
+
+      {/* Centroid 2 gliding arrow from middle to cluster 2 */}
+      <motion.line
+        x1={188}
+        y1={124}
+        x2={308}
+        y2={86}
+        stroke="#2563EB"
+        strokeWidth={2.2}
+        strokeDasharray="4 3"
+        initial={{ pathLength: 0 }}
+        animate={{ pathLength: 1 }}
+        transition={{ duration: 1.0, delay: 0.2 }}
+      />
+      <circle
+        cx={188}
+        cy={124}
+        r={4.5}
+        className="fill-white dark:fill-slate-900"
+        stroke="#2563EB"
+        strokeWidth={1.8}
+      />
+
+      {/* Centroid 1 X */}
+      <g stroke="#DC2626" strokeWidth={3} strokeLinecap="round">
+        <line x1={105} y1={111} x2={119} y2={125} />
+        <line x1={119} y1={111} x2={105} y2={125} />
+      </g>
+      {/* Animated Centroid 2 X */}
+      <motion.g
+        initial={{ x: -120, y: 38 }}
+        animate={{ x: 0, y: 0 }}
+        transition={{ duration: 1.0, delay: 0.2, ease: [0.16, 1, 0.3, 1] }}
+        stroke="#2563EB"
+        strokeWidth={3}
+        strokeLinecap="round"
+      >
+        <line x1={301} y1={79} x2={315} y2={93} />
+        <line x1={315} y1={79} x2={301} y2={93} />
+      </motion.g>
+
+      <text
+        x={210}
+        y={162}
+        textAnchor="middle"
+        className="fill-slate-500 text-[8.5px] font-sans"
+      >
+        Centroids settle at cluster centers minimizing WCSS inertia
+      </text>
+    </svg>
+  );
+}
+
+/* Chapter 18: Hierarchical Bottom-Up Merges & Horizontal Dendrogram Cut */
+export function Stage18HierarchicalIdeaSvg() {
+  return (
+    <svg
+      viewBox="0 0 420 190"
+      className="w-full h-auto"
+      role="img"
+      aria-label="Hierarchical agglomerative dendrogram merging A, B, E, C, D and slicing with a horizontal cut"
+    >
+      <rect
+        x={14}
+        y={14}
+        width={392}
+        height={162}
+        rx={10}
+        className="fill-white dark:fill-slate-900 stroke-slate-200 dark:stroke-slate-800"
+      />
+      <text
+        x={210}
+        y={34}
+        textAnchor="middle"
+        className="fill-slate-700 dark:fill-slate-300 text-[10px] font-mono font-semibold"
+      >
+        Merge Closest Pairs Bottom-Up → Cut Tree Horizontally
+      </text>
+
+      {/* Dendrogram branches */}
+      <motion.path
+        d="M 85 144 L 85 122 L 135 122 L 135 144"
+        fill="none"
+        stroke="#0891B2"
+        strokeWidth={2.5}
+        initial={{ pathLength: 0 }}
+        animate={{ pathLength: 1 }}
+        transition={{ duration: 0.5 }}
+      />
+      <motion.path
+        d="M 275 144 L 275 112 L 335 112 L 335 144"
+        fill="none"
+        stroke="#0891B2"
+        strokeWidth={2.5}
+        initial={{ pathLength: 0 }}
+        animate={{ pathLength: 1 }}
+        transition={{ duration: 0.5, delay: 0.25 }}
+      />
+      <motion.path
+        d="M 110 122 L 110 94 L 195 94 L 195 144"
+        fill="none"
+        stroke="#D97706"
+        strokeWidth={2.5}
+        initial={{ pathLength: 0 }}
+        animate={{ pathLength: 1 }}
+        transition={{ duration: 0.5, delay: 0.5 }}
+      />
+      <motion.path
+        d="M 152.5 94 L 152.5 54 L 305 54 L 305 112"
+        fill="none"
+        stroke="#1D4ED8"
+        strokeWidth={2.5}
+        initial={{ pathLength: 0 }}
+        animate={{ pathLength: 1 }}
+        transition={{ duration: 0.6, delay: 0.75 }}
+      />
+
+      {/* Horizontal cut line */}
+      <motion.line
+        x1={48}
+        y1={74}
+        x2={372}
+        y2={74}
+        stroke="#DC2626"
+        strokeWidth={2}
+        strokeDasharray="5 4"
+        initial={{ opacity: 0 }}
+        animate={{ opacity: 1 }}
+        transition={{ delay: 1.25 }}
+      />
+      <motion.circle
+        cx={152.5}
+        cy={74}
+        r={4.5}
+        fill="#EA580C"
+        initial={{ scale: 0 }}
+        animate={{ scale: 1 }}
+        transition={{ delay: 1.35 }}
+      />
+      <motion.circle
+        cx={305}
+        cy={74}
+        r={4.5}
+        fill="#EA580C"
+        initial={{ scale: 0 }}
+        animate={{ scale: 1 }}
+        transition={{ delay: 1.35 }}
+      />
+      <text
+        x={352}
+        y={68}
+        textAnchor="end"
+        className="fill-rose-600 dark:fill-rose-400 text-[9px] font-mono font-bold"
+      >
+        Cut → 2 Clusters
+      </text>
+
+      {[
+        [85, 'A'],
+        [135, 'B'],
+        [195, 'E'],
+        [275, 'C'],
+        [335, 'D'],
+      ].map(([x, lbl]) => (
+        <text
+          key={lbl}
+          x={x as number}
+          y={159}
+          textAnchor="middle"
+          className="fill-slate-800 dark:fill-slate-100 text-[11px] font-mono font-bold"
+        >
+          {lbl}
+        </text>
+      ))}
+    </svg>
+  );
+}
+

@@ -45,7 +45,7 @@ export default function Stage17Transformers() {
         setQueryIdx(7); // "it" on "wide" -> arc jumps to "street"!
       }, 1400);
     };
-    const unregister = registerProofHandler(17, runProof);
+    const unregister = registerProofHandler(23, runProof);
     return () => unregister();
   }, [registerProofHandler]);
 

@@ -31,7 +31,7 @@ export default function StageSidebar() {
     toggleCheatSheet,
   } = useApp();
 
-  // Keep all 5 units expanded by default so students see the full flow effortlessly
+  // Keep all 6 units expanded by default so students see the full flow effortlessly
   const [collapsedUnits, setCollapsedUnits] = useState<number[]>([]);
 
   const toggleUnit = (unitId: number) => {
@@ -107,7 +107,7 @@ export default function StageSidebar() {
         </div>
       )}
 
-      {/* Unit-Grouped 17 Chapters List */}
+      {/* Unit-Grouped Chapters List */}
       <div className="flex-1 overflow-y-auto px-2 py-3 space-y-3">
         {sidebarCollapsed ? (
           <div className="space-y-1">

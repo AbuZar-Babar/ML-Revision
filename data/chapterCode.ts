@@ -370,124 +370,365 @@ print(f"P(Spam | 'winner free crypto') = {p_spam:.3f}")`,
   },
   11: {
     chapterId: 11,
-    filename: 'ch11_ensemble_learning_complete.py',
-    framework: 'Scikit-Learn · XGBoost',
-    summary: 'Full ensemble pipeline: Voting (Hard/Soft), Bagging/Random Forest, AdaBoost, GradientBoosting/XGBoost, K-Fold Stacking, and Holdout Blending.',
-    labDatasetId: 'play-tennis',
-    code: `import numpy as np
-from sklearn.datasets import make_moons
+    filename: 'ch11_diversity_and_voting.py',
+    framework: 'Scikit-Learn',
+    summary: 'Combine diverse models (Logistic Regression, Decision Tree, KNN) and compare Hard Voting vs. Soft Confidence Voting vs. Weighted Voting.',
+    labDatasetId: 'wine-ensembles',
+    code: `from sklearn.datasets import load_breast_cancer
 from sklearn.model_selection import train_test_split
+from sklearn.preprocessing import StandardScaler
+from sklearn.pipeline import make_pipeline
 from sklearn.linear_model import LogisticRegression
 from sklearn.tree import DecisionTreeClassifier
 from sklearn.neighbors import KNeighborsClassifier
-from sklearn.ensemble import (
-    VotingClassifier, BaggingClassifier, RandomForestClassifier,
-    AdaBoostClassifier, GradientBoostingClassifier, StackingClassifier,
-)
-from xgboost import XGBClassifier
+from sklearn.ensemble import VotingClassifier
 
-X, y = make_moons(n_samples=300, noise=0.28, random_state=42)
-X_tr, X_te, y_tr, y_te = train_test_split(X, y, test_size=0.25, random_state=42)
+X, y = load_breast_cancer(return_X_y=True)
+X_tr, X_te, y_tr, y_te = train_test_split(X, y, test_size=0.25, stratify=y, random_state=42)
 
-# 1. Heterogeneous Voting (Hard vs Soft)
-base_learners = [
-    ('lr', LogisticRegression()),
-    ('dt', DecisionTreeClassifier(max_depth=4, random_state=42)),
-    ('knn', KNeighborsClassifier(n_neighbors=5)),
+# Three genuinely different model families
+models = [
+    ('line', make_pipeline(StandardScaler(), LogisticRegression(max_iter=2000))),
+    ('tree', DecisionTreeClassifier(max_depth=4, random_state=42)),
+    ('knn',  make_pipeline(StandardScaler(), KNeighborsClassifier(n_neighbors=7))),
 ]
-soft_vote = VotingClassifier(estimators=base_learners, voting='soft').fit(X_tr, y_tr)
 
-# 2. Bagging & Random Forest (parallel variance reduction)
-bagging = BaggingClassifier(DecisionTreeClassifier(), n_estimators=50, random_state=42).fit(X_tr, y_tr)
-forest  = RandomForestClassifier(n_estimators=50, oob_score=True, random_state=42).fit(X_tr, y_tr)
+hard_vote = VotingClassifier(models, voting='hard').fit(X_tr, y_tr)
+soft_vote = VotingClassifier(models, voting='soft').fit(X_tr, y_tr)
+weighted_vote = VotingClassifier(models, voting='soft', weights=[2, 1, 1]).fit(X_tr, y_tr)
 
-# 3. Sequential Boosting (AdaBoost, GBDT & XGBoost)
-adaboost = AdaBoostClassifier(n_estimators=50, random_state=42).fit(X_tr, y_tr)
-gbdt     = GradientBoostingClassifier(n_estimators=80, learning_rate=0.1, random_state=42).fit(X_tr, y_tr)
-xgb      = XGBClassifier(n_estimators=80, learning_rate=0.1, reg_lambda=1.0, eval_metric='logloss', random_state=42).fit(X_tr, y_tr)
-
-# 4. Stacking (K-Fold Out-Of-Fold meta-features)
-stack = StackingClassifier(
-    estimators=base_learners,
-    final_estimator=LogisticRegression(),
-    cv=5,
-).fit(X_tr, y_tr)
-
-# 5. Manual Blending (single holdout split for meta-learner)
-X_base, X_val, y_base, y_val = train_test_split(X_tr, y_tr, test_size=0.3, random_state=42)
-fitted = [clf.fit(X_base, y_base) for _, clf in base_learners]
-Z_val  = np.column_stack([clf.predict_proba(X_val)[:, 1] for clf in fitted])
-Z_te   = np.column_stack([clf.predict_proba(X_te)[:, 1]  for clf in fitted])
-blend_meta = LogisticRegression().fit(Z_val, y_val)
-
-print("Soft Voting:", round(soft_vote.score(X_te, y_te), 3), "| RF:", round(forest.score(X_te, y_te), 3))
-print("GBDT:       ", round(gbdt.score(X_te, y_te), 3),      "| XGB:", round(xgb.score(X_te, y_te), 3))
-print("Stacking:   ", round(stack.score(X_te, y_te), 3),     "| Blending:", round(blend_meta.score(Z_te, y_te), 3))`,
+print("Hard Voting score:    ", round(hard_vote.score(X_te, y_te), 3))
+print("Soft Voting score:    ", round(soft_vote.score(X_te, y_te), 3))
+print("Weighted Voting score:", round(weighted_vote.score(X_te, y_te), 3))`,
     annotations: [
       {
         id: 'c11-1',
-        label: 'VotingClassifier (Hard vs Soft)',
-        lineHint: 'Line 20',
-        explanation: 'Combines diverse model families; voting="soft" averages predicted probabilities instead of binary 0/1 votes.',
+        label: 'Diverse Base Teammates',
+        lineHint: 'Lines 14–18',
+        explanation: 'Mixing Linear, Tree, and Neighbor learners helps avoid overlapping mistakes.',
       },
       {
         id: 'c11-2',
-        label: 'Bagging & RandomForest',
-        lineHint: 'Lines 23–24',
-        explanation: 'Trains parallel trees on bootstrapped samples (with √d feature subsampling in RF) to cut variance.',
+        label: "voting='hard' vs 'soft'",
+        lineHint: 'Lines 20–21',
+        explanation: 'Hard counts Yes/No labels; Soft averages predicted confidence percentages.',
       },
       {
         id: 'c11-3',
-        label: 'AdaBoost vs GBDT / XGBoost',
-        lineHint: 'Lines 27–29',
-        explanation: 'AdaBoost reweights misclassified points; GBDT & XGBoost fit residual gradients with shrinkage learning_rate and L2 reg_lambda.',
-      },
-      {
-        id: 'c11-4',
-        label: 'Stacking (cv=5 OOF)',
-        lineHint: 'Lines 32–36',
-        explanation: 'Uses 5-fold out-of-fold predictions so the meta-learner never trains on leaked in-sample predictions.',
-      },
-      {
-        id: 'c11-5',
-        label: 'Manual Blending Split',
-        lineHint: 'Lines 39–43',
-        explanation: 'Holds out a single validation split (30%) for the meta-learner—faster than K-fold stacking, but base models see less data.',
+        label: 'weights=[2, 1, 1]',
+        lineHint: 'Line 22',
+        explanation: 'Gives the strongest teammate double voice in the final team verdict.',
       },
     ],
   },
   12: {
     chapterId: 12,
-    filename: 'ch12_kmeans_clustering.py',
+    filename: 'ch12_bootstrap_and_bagging.py',
     framework: 'Scikit-Learn',
-    summary: 'Cluster unlabeled 2D observations with K-Means and inspect learned centroids and inertia.',
-    code: `import numpy as np
-from sklearn.preprocessing import StandardScaler
-from sklearn.cluster import KMeans
+    summary: 'Draw bootstrap bags with put-back, inspect free Out-Of-Bag (~37% left-out) validation accuracy, and compare tall flexible trees vs. tiny shallow trees under Bagging.',
+    labDatasetId: 'wine-ensembles',
+    code: `from sklearn.datasets import load_breast_cancer
+from sklearn.model_selection import train_test_split
+from sklearn.tree import DecisionTreeClassifier
+from sklearn.ensemble import BaggingClassifier
 
-X = np.array([
-    [1.2, 42], [1.8, 48], [2.1, 45],
-    [4.8, 72], [5.2, 75], [5.6, 70],
-    [8.2, 91], [8.8, 95], [9.1, 93],
-])
+X, y = load_breast_cancer(return_X_y=True)
+X_tr, X_te, y_tr, y_te = train_test_split(X, y, test_size=0.25, stratify=y, random_state=42)
 
-X_scaled = StandardScaler().fit_transform(X)
-km = KMeans(n_clusters=3, n_init=10, random_state=42).fit(X_scaled)
+# Bagging tall flexible trees (+ free ~37% Out-Of-Bag check)
+bag_tall = BaggingClassifier(
+    DecisionTreeClassifier(random_state=42),
+    n_estimators=80,
+    oob_score=True,
+    random_state=42,
+).fit(X_tr, y_tr)
 
-print("Cluster assignments:", km.labels_)
-print("Total Inertia (SSE):", round(km.inertia_, 3))`,
+# Bagging tiny 2-split stumps
+bag_tiny = BaggingClassifier(
+    DecisionTreeClassifier(max_depth=2, random_state=42),
+    n_estimators=80,
+    random_state=42,
+).fit(X_tr, y_tr)
+
+print("Tall trees Bagging test score:", round(bag_tall.score(X_te, y_te), 3))
+print("Free Out-Of-Bag check score:  ", round(bag_tall.oob_score_, 3))
+print("Tiny stumps Bagging score:    ", round(bag_tiny.score(X_te, y_te), 3))`,
     annotations: [
       {
         id: 'c12-1',
-        label: 'km.inertia_',
-        lineHint: 'Line 15',
-        explanation: 'Sum of squared distances from each point to its assigned centroid; lower means tighter clusters.',
+        label: 'oob_score=True',
+        lineHint: 'Line 12',
+        explanation: 'Evaluates each tree on the ~37% of training cards skipped from its random bag.',
+      },
+      {
+        id: 'c12-2',
+        label: 'Tall Trees vs. Tiny Stumps',
+        lineHint: 'Lines 9–20',
+        explanation: 'Averaging calms wild tall trees into smooth predictors; rigid tiny stumps stay simple.',
       },
     ],
   },
   13: {
     chapterId: 13,
-    filename: 'ch13_pca_compression.py',
+    filename: 'ch13_random_forest_importance.py',
+    framework: 'Scikit-Learn',
+    summary: 'Train a Random Forest with random feature subsets per split so trees stay independent, then run the Shuffle Test (permutation importance) to catch fake noisy features.',
+    labDatasetId: 'decision-trees',
+    code: `import numpy as np
+from sklearn.datasets import load_breast_cancer
+from sklearn.model_selection import train_test_split
+from sklearn.ensemble import RandomForestClassifier
+from sklearn.inspection import permutation_importance
+
+X, y = load_breast_cancer(return_X_y=True)
+X_tr, X_te, y_tr, y_te = train_test_split(X, y, test_size=0.25, stratify=y, random_state=42)
+
+# max_features='sqrt' shows each split only a random handful of clues
+rf = RandomForestClassifier(
+    n_estimators=150,
+    max_features='sqrt',
+    oob_score=True,
+    random_state=42,
+).fit(X_tr, y_tr)
+
+# Shuffle Test on unseen test data avoids fooled training split counts
+shuffle_check = permutation_importance(rf, X_te, y_te, n_repeats=15, random_state=42)
+top3 = np.argsort(-shuffle_check.importances_mean)[:3]
+
+print("Random Forest Test / OOB:", round(rf.score(X_te, y_te), 3), "/", round(rf.oob_score_, 3))
+print("Top 3 most helpful clues (Shuffle Test):", top3)`,
+    annotations: [
+      {
+        id: 'c13-1',
+        label: "max_features='sqrt'",
+        lineHint: 'Line 12',
+        explanation: 'Stops every tree from grabbing the exact same #1 clue at the root split.',
+      },
+      {
+        id: 'c13-2',
+        label: 'permutation_importance',
+        lineHint: 'Line 18',
+        explanation: 'Scrambles one column at a time on test rows to see which clues truly affect accuracy.',
+      },
+    ],
+  },
+  14: {
+    chapterId: 14,
+    filename: 'ch14_adaboost_spotlight.py',
+    framework: 'Scikit-Learn',
+    summary: 'Train sequential 1-cut decision stumps with AdaBoost and compare clean labels vs. noisy label typos.',
+    labDatasetId: 'wine-ensembles',
+    code: `from sklearn.datasets import load_breast_cancer
+from sklearn.model_selection import train_test_split
+from sklearn.tree import DecisionTreeClassifier
+from sklearn.ensemble import AdaBoostClassifier
+
+X, y = load_breast_cancer(return_X_y=True)
+X_tr, X_te, y_tr, y_te = train_test_split(X, y, test_size=0.25, stratify=y, random_state=42)
+
+# Weak 1-cut stumps working one after another
+ada_clean = AdaBoostClassifier(
+    DecisionTreeClassifier(max_depth=1),
+    n_estimators=80,
+    learning_rate=0.6,
+    random_state=42,
+).fit(X_tr, y_tr)
+
+print("AdaBoost Test Accuracy:", round(ada_clean.score(X_te, y_te), 3))`,
+    annotations: [
+      {
+        id: 'c14-1',
+        label: 'Decision Stumps (max_depth=1)',
+        lineHint: 'Line 10',
+        explanation: 'Each helper only makes one simple cut, focusing on examples missed in earlier rounds.',
+      },
+      {
+        id: 'c14-2',
+        label: 'Cautious Step Speed (learning_rate)',
+        lineHint: 'Line 12',
+        explanation: 'Gentle step speeds keep AdaBoost from chasing isolated label typos.',
+      },
+    ],
+  },
+  15: {
+    chapterId: 15,
+    filename: 'ch15_gradient_boosting_xgboost.py',
+    framework: 'Scikit-Learn · XGBoost',
+    summary: 'Fit leftover errors sequentially with cautious step sizes, early stopping, and XGBoost safety brakes.',
+    labDatasetId: 'wine-ensembles',
+    code: `from sklearn.datasets import load_wine
+from sklearn.model_selection import train_test_split
+from sklearn.ensemble import GradientBoostingClassifier
+from xgboost import XGBClassifier
+
+X, y = load_wine(return_X_y=True)
+X_tr, X_te, y_tr, y_te = train_test_split(X, y, test_size=0.25, stratify=y, random_state=42)
+
+# Gradient Boosting with cautious steps + early auto-stop
+gbdt = GradientBoostingClassifier(
+    n_estimators=200,
+    learning_rate=0.08,
+    max_depth=3,
+    subsample=0.8,
+    n_iter_no_change=12,
+    random_state=42,
+).fit(X_tr, y_tr)
+
+# XGBoost with safety brake regularization
+xgb = XGBClassifier(
+    n_estimators=150,
+    learning_rate=0.08,
+    max_depth=3,
+    reg_lambda=2.0,
+    eval_metric='mlogloss',
+    random_state=42,
+).fit(X_tr, y_tr)
+
+print("Gradient Boosting score:", round(gbdt.score(X_te, y_te), 3))
+print("XGBoost score:          ", round(xgb.score(X_te, y_te), 3))`,
+    annotations: [
+      {
+        id: 'c15-1',
+        label: 'n_iter_no_change (Early Stop)',
+        lineHint: 'Line 14',
+        explanation: 'Stops adding trees automatically once unseen validation score stops improving.',
+      },
+      {
+        id: 'c15-2',
+        label: 'XGBoost Safety Brake (reg_lambda)',
+        lineHint: 'Line 23',
+        explanation: 'Prevents small leaves on unusual examples from making giant jumps.',
+      },
+    ],
+  },
+  16: {
+    chapterId: 16,
+    filename: 'ch16_stacking_blending_showdown.py',
+    framework: 'Scikit-Learn',
+    summary: 'Combine helpers with a leak-free Stacking Manager (rotating folds), compare Holdout Blending, and benchmark strategies fairly.',
+    labDatasetId: 'wine-ensembles',
+    code: `from sklearn.datasets import load_wine
+from sklearn.model_selection import RepeatedStratifiedKFold, cross_val_score
+from sklearn.preprocessing import StandardScaler
+from sklearn.pipeline import make_pipeline
+from sklearn.linear_model import LogisticRegression
+from sklearn.neighbors import KNeighborsClassifier
+from sklearn.ensemble import RandomForestClassifier, GradientBoostingClassifier, StackingClassifier
+
+X, y = load_wine(return_X_y=True)
+
+base_helpers = [
+    ('line', make_pipeline(StandardScaler(), LogisticRegression(max_iter=2000))),
+    ('knn',  make_pipeline(StandardScaler(), KNeighborsClassifier(n_neighbors=7))),
+    ('rf',   RandomForestClassifier(n_estimators=100, random_state=42)),
+]
+
+# Stacking grades helpers fairly on 5 rotating folds (no peeking!)
+stack_manager = StackingClassifier(
+    estimators=base_helpers,
+    final_estimator=LogisticRegression(max_iter=2000),
+    cv=5,
+)
+
+fair_splits = RepeatedStratifiedKFold(n_splits=5, n_repeats=3, random_state=42)
+for name, clf in [('Random Forest', base_helpers[2][1]), ('GBDT', GradientBoostingClassifier()), ('Stacking', stack_manager)]:
+    scores = cross_val_score(clf, X, y, cv=fair_splits)
+    print(f"{name:14s} average score: {scores.mean():.3f}")`,
+    annotations: [
+      {
+        id: 'c16-1',
+        label: 'cv=5 Out-of-Fold Practice',
+        lineHint: 'Line 20',
+        explanation: 'Ensures the Manager never judges helpers on answers they memorized.',
+      },
+      {
+        id: 'c16-2',
+        label: 'RepeatedStratifiedKFold Fair Check',
+        lineHint: 'Line 23',
+        explanation: 'Compares all ensemble strategies across the same 15 rotated splits.',
+      },
+    ],
+  },
+  17: {
+    chapterId: 17,
+    filename: 'ch17_kmeans_clustering.py',
+    framework: 'Scikit-Learn',
+    summary: 'Run K-Means with k-means++ on the 8-point lecture dataset and inspect the Elbow (WCSS) curve.',
+    labDatasetId: 'clustering-lab',
+    code: `import numpy as np
+from sklearn.preprocessing import StandardScaler
+from sklearn.cluster import KMeans
+
+# 8-point lecture example (A..H)
+X = np.array([
+    [1, 1], [1, 2], [2, 1], [2, 2],
+    [7, 6], [7, 7], [8, 6], [8, 7],
+])
+
+X_scaled = StandardScaler().fit_transform(X)
+km = KMeans(n_clusters=2, init="k-means++", n_init=10, random_state=42).fit(X_scaled)
+
+print("Cluster assignments:", km.labels_)
+print("WCSS (Inertia):     ", round(km.inertia_, 3))
+
+# Elbow scan across K = 1..5
+for k in range(1, 6):
+    m = KMeans(n_clusters=k, init="k-means++", n_init=10, random_state=42).fit(X_scaled)
+    print(f"K={k} -> WCSS = {m.inertia_:.3f}")`,
+    annotations: [
+      {
+        id: 'c17-km-1',
+        label: 'init="k-means++"',
+        lineHint: 'Line 12',
+        explanation: 'Spreads starting centroids proportional to D(x)² so K-Means avoids poor local optima.',
+      },
+      {
+        id: 'c17-km-2',
+        label: 'km.inertia_',
+        lineHint: 'Line 15',
+        explanation: 'Total Within-Cluster Sum of Squares (WCSS); inspect the Elbow bend rather than picking K=N.',
+      },
+    ],
+  },
+  18: {
+    chapterId: 18,
+    filename: 'ch18_hierarchical_clustering.py',
+    framework: 'SciPy & Scikit-Learn',
+    summary: 'Build a linkage matrix on the 5-point dataset, compare Single/Complete/Average linkage, and cut into clusters.',
+    labDatasetId: 'clustering-lab',
+    code: `import numpy as np
+from scipy.cluster.hierarchy import linkage, fcluster
+from sklearn.cluster import AgglomerativeClustering
+
+# 5-point lecture dataset (A..E)
+X = np.array([[1, 1], [2, 1], [4, 3], [5, 4], [3, 2]])
+
+for method in ["single", "complete", "average"]:
+    Z = linkage(X, method=method)
+    labels = fcluster(Z, t=2, criterion="maxclust")
+    print(f"{method:8s} linkage -> clusters: {labels.tolist()}")
+
+# Equivalent Scikit-Learn API
+agg = AgglomerativeClustering(n_clusters=2, linkage="complete")
+print("Sklearn labels:  ", agg.fit_predict(X).tolist())`,
+    annotations: [
+      {
+        id: 'c18-hc-1',
+        label: 'linkage(X, method=...)',
+        lineHint: 'Line 9',
+        explanation: 'Computes the (n-1) × 4 merge matrix recording merged indices and merge heights for single, complete, or average linkage.',
+      },
+      {
+        id: 'c18-hc-2',
+        label: 'fcluster(Z, t=2, criterion="maxclust")',
+        lineHint: 'Line 10',
+        explanation: 'Slices the dendrogram horizontally to return flat cluster assignments for K = 2 groups.',
+      },
+    ],
+  },
+  19: {
+    chapterId: 19,
+    filename: 'ch19_pca_compression.py',
     framework: 'Scikit-Learn',
     summary: 'Standardize correlated features, project onto PC1, and measure Explained Variance Ratio.',
     labDatasetId: 'tumor-svm',
@@ -515,9 +756,9 @@ print("Variance retained in 1D:", f"{pca.explained_variance_ratio_[0]*100:.1f}%"
       },
     ],
   },
-  14: {
-    chapterId: 14,
-    filename: 'ch14_mlp_xor.py',
+  20: {
+    chapterId: 20,
+    filename: 'ch20_mlp_xor.py',
     framework: 'Scikit-Learn / NumPy',
     summary: 'Prove a linear Perceptron fails on XOR while a 2-neuron ReLU MLP solves it cleanly.',
     labDatasetId: 'xor-nn',
@@ -544,9 +785,9 @@ print("MLP predictions:           ", mlp.predict(X))`,
       },
     ],
   },
-  15: {
-    chapterId: 15,
-    filename: 'ch15_backprop_chain_rule.py',
+  21: {
+    chapterId: 21,
+    filename: 'ch21_backprop_chain_rule.py',
     framework: 'Pure NumPy',
     summary: 'Compute explicit Forward activations and Backward Chain-Rule gradients on a 2-layer graph.',
     labDatasetId: 'xor-nn',
@@ -584,9 +825,9 @@ print(f"After 15 epochs: y_hat={y_hat:.3f}, loss={loss:.5f}")`,
       },
     ],
   },
-  16: {
-    chapterId: 16,
-    filename: 'ch16_cnn_convolution_pooling.py',
+  22: {
+    chapterId: 22,
+    filename: 'ch22_cnn_convolution_pooling.py',
     framework: 'Pure NumPy (2D Conv + MaxPool)',
     summary: 'Slide a 3×3 vertical edge kernel over a 7×7 image, apply ReLU, and downsample with 2×2 Max Pooling.',
     code: `import numpy as np
@@ -632,9 +873,9 @@ print("2x2 Max Pooled Output:\n", pooled)`,
       },
     ],
   },
-  17: {
-    chapterId: 17,
-    filename: 'ch17_scaled_dot_product_attention.py',
+  23: {
+    chapterId: 23,
+    filename: 'ch23_scaled_dot_product_attention.py',
     framework: 'Pure NumPy (Transformer Attention)',
     summary: 'Compute Scaled Dot-Product Self-Attention weights softmax(QKᵀ / √d_k)V from scratch.',
     code: `import numpy as np

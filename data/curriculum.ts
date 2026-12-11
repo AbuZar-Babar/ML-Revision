@@ -55,20 +55,29 @@ export const COURSE_UNITS: CourseUnit[] = [
   {
     id: 4,
     numberLabel: 'Unit 04',
-    shortTitle: 'Ensembles & Unsupervised',
-    title: 'Ensembles & Unsupervised Learning',
+    shortTitle: 'Ensemble Learning',
+    title: 'Ensemble Learning: Combining Multiple Models',
     description:
-      'Combine trees into Random Forests and Boosted ensembles, discover hidden clusters via K-Means, and compress correlated features with PCA.',
-    chapterIds: [11, 12, 13],
+      'Explore each ensemble idea in its own visual chapter: Diversity & Voting, Bootstrap & Bagging, Random Forests, AdaBoost, Gradient Boosting & XGBoost, and Stacking & Blending.',
+    chapterIds: [11, 12, 13, 14, 15, 16],
   },
   {
     id: 5,
     numberLabel: 'Unit 05',
+    shortTitle: 'Unsupervised Learning',
+    title: 'Unsupervised Learning & Compression',
+    description:
+      'Discover hidden groups without labels using K-Means and Hierarchical Clustering (Dendrograms & Linkage), and compress overlapping features cleanly with PCA.',
+    chapterIds: [17, 18, 19],
+  },
+  {
+    id: 6,
+    numberLabel: 'Unit 06',
     shortTitle: 'Deep Learning',
     title: 'Deep Learning & Modern Architectures',
     description:
       'Build from Perceptrons and Backpropagation up to Convolutional Neural Networks for images and Self-Attention Transformers for language.',
-    chapterIds: [14, 15, 16, 17],
+    chapterIds: [20, 21, 22, 23],
   },
 ];
 
@@ -297,50 +306,182 @@ export const CURRICULUM_STAGES: StageMeta[] = [
     id: 11,
     unitId: 4,
     numberLabel: 'Chapter 11',
-    shortTitle: 'Ensemble Learning',
-    title: 'Ensemble Learning (Voting, Bagging, Boosting & Stacking)',
-    category: 'Ensembles · Variance, Bias & Meta-Learning',
+    shortTitle: 'Diversity & Voting',
+    title: 'Diversity & Voting Ensembles',
+    category: 'Ensemble Learning · Voting',
     subtitle:
-      'Compare parallel Voting & Random Forests against sequential AdaBoost & GBDT/XGBoost, plus K-fold Stacking and Holdout Blending.',
+      'See why three different models making different mistakes beat a crowd of copycats—using Hard, Soft, and Weighted Voting.',
     keyTakeaway:
-      'Voting & Bagging cut variance in parallel, AdaBoost & GBDT/XGBoost cut bias sequentially on weights or residuals, and Stacking/Blending train a meta-learner on OOF or holdout predictions.',
-    datasetTag: 'Noisy Clusters · 6 Ensemble Families',
+      'Combining different types of models only boosts accuracy when their mistakes do not overlap. Counting majority hands is Hard Voting; averaging confidence percentages is Soft Voting.',
+    datasetTag: 'Spam Check · Patient Panel · Two Moons',
     socraticQuestion:
-      'Why does Soft Voting often beat Hard Voting, and how does GBDT differ from AdaBoost when fixing errors?',
+      'If three teammates each score 80% accuracy on a test, why can a vote hit 100% when they miss DIFFERENT questions—yet stay stuck at 80% when they copy each other?',
     followUpQuestion:
-      'Why must Stacking generate Out-Of-Fold (OOF) predictions instead of training the meta-learner on in-sample predictions?',
+      'Why does averaging confidence percentages (Soft Voting) beat simple Yes/No counting (Hard Voting) on borderline cases like 45%, 45%, and 90%?',
     instructorAnswer:
-      'Soft Voting preserves model confidence to break 2-vs-1 ties; GBDT fits pseudo-residuals (y − p) with learning rate η and L2 penalty λ instead of reweighting points; and OOF predictions prevent base-model memorization from leaking into the meta-learner.',
-    proofLabel: '6-Strategy Ensemble Tour',
+      'When teammates disagree on different mistakes, the other two cover every slip-up. Soft Voting listens when one model is 90% certain instead of throwing away confidence with a flat Yes/No vote.',
+    proofLabel: 'Compare Diverse vs. Copycat Vote',
     proofDescription:
-      'Walks through Bagging (1 → 15 trees), Soft Voting, AdaBoost, GBDT/XGBoost, K-Fold Stacking, and Holdout Blending.',
+      'Flips between diverse errors and copycat errors, tests Hard vs. Soft vs. Weighted Voting, and inspects single-dot confidence bars.',
   },
   {
     id: 12,
     unitId: 4,
     numberLabel: 'Chapter 12',
-    shortTitle: 'Unsupervised & K-Means',
-    title: 'Unsupervised Learning & K-Means Clustering',
-    category: 'Unsupervised · Clustering',
+    shortTitle: 'Bootstrap & Bagging',
+    title: 'Bootstrap Sampling & Bagging',
+    category: 'Ensemble Learning · Bagging',
     subtitle:
-      'Step through K-Means cluster assignment and centroid recentering to minimize unlabeled inertia.',
+      'Pick random samples with put-back, test on the left-out rows for free, and watch averaging calm wild, shaky decision trees.',
     keyTakeaway:
-      'Without labels y, K-Means discovers natural groups by alternating nearest-centroid assignment and centroid averaging.',
-    datasetTag: 'Study Habits · K-Means Inertia',
+      'Bootstrap sampling picks cards at random with put-back, leaving ~37% out each round as a free practice check. Averaging many noisy, flexible trees cancels their wild jumps without memorizing noise.',
+    datasetTag: 'Card Hat Draw · Curve Smoother · Two Moons',
     socraticQuestion:
-      'How can K-Means group records cleanly when no target labels exist?',
+      'When you draw 100 tickets out of a hat of 100 tickets—putting each ticket back after picking—why do roughly 37 tickets never get drawn?',
     followUpQuestion:
-      'Why can poor random starting centroids lead K-Means to a suboptimal clustering?',
+      'Why does averaging 20 trees help tall, wiggly trees far more than tiny flat stumps?',
     instructorAnswer:
-      'K-Means relies purely on geometric Euclidean proximity to iteratively reduce inertia; different starting centroids can settle in different local minima.',
-    proofLabel: 'Run K-Means Convergence',
+      'With replacement, popular tickets repeat while ~37% sit out untouched, giving each tree a built-in validation quiz. Averaging cancels random wiggles in tall trees, whereas flat stumps stay too simple even when averaged.',
+    proofLabel: 'Draw Bags & Smooth Wild Trees',
     proofDescription:
-      'Strips labels into Unsupervised mode and steps K-Means centroids smoothly to convergence.',
+      'Draws fresh bootstrap bags, tracks the free left-out test fraction, and grows a Bagging forest from 1 shaky tree to 25 smooth trees.',
   },
   {
     id: 13,
     unitId: 4,
     numberLabel: 'Chapter 13',
+    shortTitle: 'Random Forest',
+    title: 'Random Forest & Feature Importance',
+    category: 'Ensemble Learning · Trees',
+    subtitle:
+      'Stop trees from copying the same dominant clue at the top—and tell apart fake noisy clues from truly useful predictors.',
+    keyTakeaway:
+      'Random Forest forces every split to pick from a random handful of clues so trees stay creative and independent. To rank which clues truly help, shuffle each column on unseen test data instead of just counting training splits.',
+    datasetTag: 'Dominant Clue · Feature Shuffle Test',
+    socraticQuestion:
+      'If Bagging already gives every tree a different sample of rows, why would all trees still end up picking the exact same first split?',
+    followUpQuestion:
+      'How can a purely random ID number trick a tree into looking "important", and how does shuffling clues on unseen test data expose the trick?',
+    instructorAnswer:
+      'One loud feature beats every other feature in every bag, making trees copy each other. Hiding random features lets other clues shine. Shuffling a fake column leaves test accuracy unchanged, proving it had zero real value.',
+    proofLabel: 'Hide Clues & Run Shuffle Test',
+    proofDescription:
+      'Toggles between Copycat Bagging and Diverse Random Forest splits, then runs the Shuffle Test to expose decoy features.',
+  },
+  {
+    id: 14,
+    unitId: 4,
+    numberLabel: 'Chapter 14',
+    shortTitle: 'AdaBoost',
+    title: 'AdaBoost: Learning From Mistakes',
+    category: 'Ensemble Learning · Boosting',
+    subtitle:
+      'Watch a team of tiny one-rule helpers take turns—putting a giant spotlight on every hard point missed in the previous round.',
+    keyTakeaway:
+      'AdaBoost trains weak learners one after another, enlarging the importance of wrong examples so later helpers focus directly on tough cases. Because it tries so hard on mistakes, wrong labels in training data can pull it off track.',
+    datasetTag: 'Relay Stumps · Wrong-Label Noise',
+    socraticQuestion:
+      'Why does AdaBoost shrink the voice of a helper that guesses 50/50 like a coin flip—and enlarge missed training points for the next helper?',
+    followUpQuestion:
+      'Suppose 10% of training labels were typed wrong by mistake. Why does AdaBoost suffer more from those typos than a Random Forest?',
+    instructorAnswer:
+      'A 50/50 guesser adds zero insight, while accurate helpers earn loud voices. Increasing weight on hard mistakes works cleanly until typos look like "ultra-hard cases" and pull later rounds around bad labels.',
+    proofLabel: 'Spotlight Mistakes & Test Noise',
+    proofDescription:
+      'Steps through AdaBoost rounds watching missed dots grow larger, then flips wrong labels to reveal label-noise sensitivity.',
+  },
+  {
+    id: 15,
+    unitId: 4,
+    numberLabel: 'Chapter 15',
+    shortTitle: 'Gradient Boosting & XGBoost',
+    title: 'Gradient Boosting & XGBoost',
+    category: 'Ensemble Learning · Residual Boosting',
+    subtitle:
+      'Instead of restarting from scratch, each new small tree simply fixes part of the leftover error gap—guarded by cautious steps and XGBoost safety brakes.',
+    keyTakeaway:
+      'Gradient Boosting guesses an average first, checks how far off each point still is, and trains the next small tree purely on that leftover error using cautious step sizes. XGBoost adds extra safety brakes against noise and stops early when test error stops dropping.',
+    datasetTag: 'House Price Ladder · Leftover Error Fitter',
+    socraticQuestion:
+      'In the House Price example, why does Tree 2 try to predict "+$100k" (the leftover error) instead of the full $300k house price?',
+    followUpQuestion:
+      'Why is taking 20 small cautious steps (small learning rate) safer than taking 2 giant leaps straight to the training targets?',
+    instructorAnswer:
+      'Predicting only the leftover error lets every new mini-tree clean up whatever earlier trees missed. Small cautious steps with XGBoost safety brakes stop single noisy points from warping predictions.',
+    proofLabel: 'Step Through Leftover Errors',
+    proofDescription:
+      'Steps through the House Price residual ladder and compares cautious step sizes + XGBoost safety brakes against reckless overfitting.',
+  },
+  {
+    id: 16,
+    unitId: 4,
+    numberLabel: 'Chapter 16',
+    shortTitle: 'Stacking & Strategy Guide',
+    title: 'Stacking, Blending & Choosing the Right Ensemble',
+    category: 'Ensemble Learning · Meta-Learning',
+    subtitle:
+      'Train a Manager model on honest out-of-fold guesses (not memorized answers), compare Blending, and choose among all 6 ensemble families fairly.',
+    keyTakeaway:
+      'Stacking teaches a Manager model which base helpers to trust—always using cross-validated out-of-fold guesses so no overfit helper can cheat. Blending uses one quick holdout quiz, and repeated cross-validation compares every strategy fairly.',
+    datasetTag: 'Fold-by-Fold Manager · 6-Strategy Showdown',
+    socraticQuestion:
+      'If a Decision Tree already memorized every training row at 100% accuracy, what happens if the Stacking Manager sees those same training guesses?',
+    followUpQuestion:
+      'When would you pick a simpler holdout Blend vs. K-Fold Stacking, or a Random Forest vs. Gradient Boosting?',
+    instructorAnswer:
+      'An overfit helper looks perfect on training rows, tricking a cheating Manager into trusting it alone and failing on new test rows. Out-of-fold Stacking uses all data honestly; Blending trades a tiny bit of data for speed.',
+    proofLabel: 'Spot Leakage & Compare All 6',
+    proofDescription:
+      'Compares Cheating In-Sample vs. Fair Stacking vs. Holdout Blending, then benchmarks all 6 ensemble strategies cleanly.',
+  },
+  {
+    id: 17,
+    unitId: 5,
+    numberLabel: 'Chapter 17',
+    shortTitle: 'K-Means Clustering',
+    title: 'K-Means Clustering & Choosing K',
+    category: 'Unsupervised · Partitioning',
+    subtitle:
+      'Step through the 8-point lecture example (watch Point D switch clusters!), test K-Means++ vs. random starts, and pick K with WCSS & the Elbow Method.',
+    keyTakeaway:
+      'Without labels y, K-Means partitions data into K clusters by repeating nearest-centroid assignment and mean updates until inertia (WCSS) converges. Always scale features and pair K-Means++ with Elbow/Silhouette checks.',
+    datasetTag: '8-Point Lecture · Elbow & Sandbox',
+    socraticQuestion:
+      'In the 8-point lecture example, why does Point D(2,2) initially join Cluster 2 and then switch to Cluster 1 in Round 2?',
+    followUpQuestion:
+      'Why does WCSS always drop to 0 when K = N, and how do we actually choose K in practice?',
+    instructorAnswer:
+      'Once Cluster 2 absorbs E–H, its centroid jumps far up to (6.4, 5.6), leaving D much closer to Cluster 1 (0.943 vs 5.685). Because WCSS shrinks monotonically with K, we choose K from domain requirements or the Elbow bend + Silhouette Score.',
+    proofLabel: 'Run 8-Point K-Means Proof',
+    proofDescription:
+      'Animates the 8-point lecture example step by step, highlighting Point D switching clusters and final centroid convergence.',
+  },
+  {
+    id: 18,
+    unitId: 5,
+    numberLabel: 'Chapter 18',
+    shortTitle: 'Hierarchical Clustering',
+    title: 'Hierarchical Clustering, Linkage & Dendrograms',
+    category: 'Unsupervised · Hierarchy',
+    subtitle:
+      'Build nested cluster trees bottom-up without picking K upfront, update proximity matrices with Single/Complete/Average linkage, and slice dendrograms horizontally.',
+    keyTakeaway:
+      'Agglomerative clustering starts with every point alone and merges the closest pair step-by-step into a dendrogram. Linkage choice (Single = min, Complete = max, Average = mean) reshapes the tree, and a horizontal cut selects K afterward.',
+    datasetTag: '5-Point Matrix · Dendrogram Cut',
+    socraticQuestion:
+      'Why does Single Linkage merge all 5 lecture points by height 1.41 while Complete Linkage waits until height 5.00 for the final merge?',
+    followUpQuestion:
+      'How do you decide where to place a horizontal cut across a finished dendrogram?',
+    instructorAnswer:
+      'Single Linkage follows the nearest bridge point E (chaining {A,B}→E→C→D at 1.41), whereas Complete Linkage measures the farthest cross-cluster distance (A to D = 5.00), keeping groups compact. Cutting across the widest vertical gap yields well-separated clusters.',
+    proofLabel: 'Build Dendrogram & Slice Cut',
+    proofDescription:
+      'Animates all 4 Complete-Linkage merges on the 5-point dataset, updating the proximity matrix live and slicing at height 3.20 into 2 clean clusters.',
+  },
+  {
+    id: 19,
+    unitId: 5,
+    numberLabel: 'Chapter 19',
     shortTitle: 'Dimensionality Reduction & PCA',
     title: 'Dimensionality Reduction & PCA',
     category: 'Unsupervised · Compression',
@@ -360,9 +501,9 @@ export const CURRICULUM_STAGES: StageMeta[] = [
       'Starts at a poor projection angle, then smoothly rotates to the exact eigenvector PC1.',
   },
   {
-    id: 14,
-    unitId: 5,
-    numberLabel: 'Chapter 14',
+    id: 20,
+    unitId: 6,
+    numberLabel: 'Chapter 20',
     shortTitle: 'Perceptrons & Neural Nets',
     title: 'Perceptrons & Multi-Layer Neural Networks',
     category: 'Deep Learning · MLP',
@@ -382,9 +523,9 @@ export const CURRICULUM_STAGES: StageMeta[] = [
       'Shows single Perceptron failure on XOR, then activates the ReLU hidden layer to achieve 100% separation.',
   },
   {
-    id: 15,
-    unitId: 5,
-    numberLabel: 'Chapter 15',
+    id: 21,
+    unitId: 6,
+    numberLabel: 'Chapter 21',
     shortTitle: 'Backpropagation & Training',
     title: 'Backpropagation & Training Deep Networks',
     category: 'Deep Learning · Chain Rule',
@@ -404,9 +545,9 @@ export const CURRICULUM_STAGES: StageMeta[] = [
       'Fires Forward and Backward gradient waves and trains 14 live epochs with ReLU.',
   },
   {
-    id: 16,
-    unitId: 5,
-    numberLabel: 'Chapter 16',
+    id: 22,
+    unitId: 6,
+    numberLabel: 'Chapter 22',
     shortTitle: 'Convolutional Neural Nets (CNNs)',
     title: 'Convolutional Neural Networks (CNNs) & Filters',
     category: 'Deep Learning · Vision',
@@ -426,9 +567,9 @@ export const CURRICULUM_STAGES: StageMeta[] = [
       'Loads a clean vertical bar image, activates the Vertical Edge kernel, and animates the 3×3 receptive field sweeping across the grid.',
   },
   {
-    id: 17,
-    unitId: 5,
-    numberLabel: 'Chapter 17',
+    id: 23,
+    unitId: 6,
+    numberLabel: 'Chapter 23',
     shortTitle: 'Attention & Transformers',
     title: 'Attention & Intro to Transformers',
     category: 'Deep Learning · Sequence AI',

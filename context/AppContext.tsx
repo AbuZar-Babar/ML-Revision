@@ -13,7 +13,7 @@ export type AppView = 'overview' | 'stage' | 'compare' | 'glossary' | 'labs';
 export type StageSection = 'concept' | 'lab' | 'code' | 'quiz';
 export type ThemeMode = 'light' | 'dark';
 
-export const TOTAL_CHAPTERS = 17;
+export const TOTAL_CHAPTERS = 23;
 
 export const STAGE_SECTIONS: { id: StageSection; num: string; label: string }[] =
   [
@@ -54,8 +54,8 @@ interface AppContextValue {
 const AppContext = createContext<AppContextValue | null>(null);
 
 const THEME_STORAGE_KEY = 'ml-studio-lab-theme';
-const PROGRESS_STORAGE_KEY = 'ml-studio-lab-completed-v3';
-const LAST_CHAPTER_STORAGE_KEY = 'ml-studio-lab-last-chapter-v3';
+const PROGRESS_STORAGE_KEY = 'ml-studio-lab-completed-v4';
+const LAST_CHAPTER_STORAGE_KEY = 'ml-studio-lab-last-chapter-v4';
 
 export function AppProvider({ children }: { children: React.ReactNode }) {
   const [view, setView] = useState<AppView>('overview');

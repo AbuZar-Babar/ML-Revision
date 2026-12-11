@@ -7,7 +7,12 @@ import {
   Stage3PrepIdeaSvg,
   Stage5BiasVarIdeaSvg,
   Stage7SVMIdeaSvg,
-  Stage10EnsembleIdeaSvg,
+  Stage11VotingIdeaSvg,
+  Stage12BaggingIdeaSvg,
+  Stage13RandomForestIdeaSvg,
+  Stage14AdaBoostIdeaSvg,
+  Stage15GBDTIdeaSvg,
+  Stage16StackingIdeaSvg,
   Stage12PCAIdeaSvg,
   Stage13NeuralIdeaSvg,
   Stage14BackpropIdeaSvg,
@@ -16,6 +21,8 @@ import {
   Stage2ParadigmsIdeaSvg,
   Stage16CNNIdeaSvg,
   Stage17TransformerIdeaSvg,
+  Stage17KMeansIdeaSvg,
+  Stage18HierarchicalIdeaSvg,
 } from '@/components/sections/IntuitionDiagramsExtra';
 
 interface IntuitionDiagramProps {
@@ -52,13 +59,19 @@ export default function IntuitionDiagram({ stageId }: IntuitionDiagramProps) {
         {stageId === 8 && <Stage7SVMIdeaSvg />}
         {stageId === 9 && <Stage6IdeaSvg />}
         {stageId === 10 && <Stage7IdeaSvg />}
-        {stageId === 11 && <Stage10EnsembleIdeaSvg />}
-        {stageId === 12 && <Stage3IdeaSvg />}
-        {stageId === 13 && <Stage12PCAIdeaSvg />}
-        {stageId === 14 && <Stage13NeuralIdeaSvg />}
-        {stageId === 15 && <Stage14BackpropIdeaSvg />}
-        {stageId === 16 && <Stage16CNNIdeaSvg />}
-        {stageId === 17 && <Stage17TransformerIdeaSvg />}
+        {stageId === 11 && <Stage11VotingIdeaSvg />}
+        {stageId === 12 && <Stage12BaggingIdeaSvg />}
+        {stageId === 13 && <Stage13RandomForestIdeaSvg />}
+        {stageId === 14 && <Stage14AdaBoostIdeaSvg />}
+        {stageId === 15 && <Stage15GBDTIdeaSvg />}
+        {stageId === 16 && <Stage16StackingIdeaSvg />}
+        {stageId === 17 && <Stage17KMeansIdeaSvg />}
+        {stageId === 18 && <Stage18HierarchicalIdeaSvg />}
+        {stageId === 19 && <Stage12PCAIdeaSvg />}
+        {stageId === 20 && <Stage13NeuralIdeaSvg />}
+        {stageId === 21 && <Stage14BackpropIdeaSvg />}
+        {stageId === 22 && <Stage16CNNIdeaSvg />}
+        {stageId === 23 && <Stage17TransformerIdeaSvg />}
       </div>
     </div>
   );

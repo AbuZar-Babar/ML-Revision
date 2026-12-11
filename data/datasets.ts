@@ -227,7 +227,7 @@ for threshold in [0.3, 0.5, 0.7]:
   },
   {
     id: 'svm-pca',
-    stageRef: 'Chapters 08 & 13',
+    stageRef: 'Chapters 08 & 18',
     chapterId: 8,
     title: 'Lab 03: Support Vector Machines (SVM), Scaling & PCA',
     algorithm: 'SVM + PCA',
@@ -340,8 +340,8 @@ for k in [1, 3, 5, 9]:
   },
   {
     id: 'decision-trees',
-    stageRef: 'Chapters 09 & 11',
-    chapterId: 11,
+    stageRef: 'Chapters 09 & 13',
+    chapterId: 13,
     title: 'Lab 05: Decision Trees, Entropy & Random Forests',
     algorithm: 'Trees & Ensembles',
     csvFilename: 'weather_nominal.csv',
@@ -449,8 +449,8 @@ print("With Laplace (+1) (alpha=1):", predict_message(test_sms, alpha=1.0))
   },
   {
     id: 'neural-network-xor',
-    stageRef: 'Chapters 14 & 15',
-    chapterId: 14,
+    stageRef: 'Chapters 20 & 21',
+    chapterId: 20,
     title: 'Lab 07: Multi-Layer Neural Network & Backpropagation (XOR)',
     algorithm: 'Neural Network (MLP)',
     csvFilename: 'xor_corners_nn.csv',
@@ -513,6 +513,128 @@ for epoch in range(1, 1001):
     if epoch % 250 == 0:
         acc = np.mean((y_hat >= 0.5) == y)
         print(f"Epoch {epoch:4d} | Accuracy = {acc:.2%}")
+`,
+  },
+  {
+    id: 'wine-ensembles',
+    stageRef: 'Chapters 11–16',
+    chapterId: 16,
+    title: 'Lab 08: Voting, Boosting & Stacking Showdown',
+    algorithm: 'Ensembles (Ch. 11–16)',
+    csvFilename: 'wine_ensembles_sample.csv',
+    pyFilename: 'lab08_ensemble_capstone.py',
+    recordCountLabel: '18 representative rows · 3 Wine cultivars',
+    taskSummary:
+      'Benchmark Single Tree vs. Hard/Soft Voting, Bagging (with OOB), Random Forest, AdaBoost, Gradient Boosting, XGBoost, and 5-fold Stacking on multi-feature tabular data using leak-free CV.',
+    learningObjectives: [
+      'Compare OOB accuracy vs. CV accuracy for Bagging and Random Forest.',
+      'Measure AdaBoost accuracy degradation under 10% label noise vs. GBDT/XGBoost.',
+      'Build a leak-free K-Fold StackingClassifier inside a StandardScaler Pipeline.',
+    ],
+    columns: ['Alcohol', 'Malic_Acid', 'Flavanoids', 'Color_Intensity', 'Proline', 'Cultivar'],
+    rows: [
+      [14.23, 1.71, 3.06, 5.64, 1065, 0],
+      [13.20, 1.78, 2.76, 4.38, 1050, 0],
+      [13.16, 2.36, 3.24, 5.68, 1185, 0],
+      [14.37, 1.95, 3.49, 7.80, 1480, 0],
+      [13.24, 2.59, 2.69, 4.32, 735, 0],
+      [14.20, 1.76, 3.39, 6.75, 1450, 0],
+      [12.37, 0.94, 0.57, 1.95, 520, 1],
+      [12.33, 1.10, 1.09, 3.27, 680, 1],
+      [12.64, 1.36, 1.41, 5.75, 450, 1],
+      [12.29, 2.83, 2.25, 2.90, 406, 1],
+      [11.84, 2.89, 1.75, 3.05, 520, 1],
+      [12.00, 1.51, 1.64, 2.50, 450, 1],
+      [12.86, 1.35, 1.25, 4.10, 630, 2],
+      [12.88, 2.99, 1.22, 5.40, 530, 2],
+      [12.81, 2.31, 1.09, 5.70, 560, 2],
+      [12.70, 3.55, 1.20, 5.00, 600, 2],
+      [13.40, 4.60, 0.96, 8.50, 630, 2],
+      [13.71, 5.65, 0.61, 7.70, 740, 2],
+    ],
+    colabUrl: 'https://colab.research.google.com/#create=true',
+    starterCode: `"""
+Lab 08: Ensemble Learning Showdown (Voting, Bagging, Boosting, Stacking)
+Dataset: wine_ensembles_sample.csv (or full sklearn.datasets.load_wine)
+"""
+import numpy as np
+from sklearn.datasets import load_wine
+from sklearn.model_selection import RepeatedStratifiedKFold, cross_val_score
+from sklearn.preprocessing import StandardScaler
+from sklearn.pipeline import make_pipeline
+from sklearn.linear_model import LogisticRegression
+from sklearn.tree import DecisionTreeClassifier
+from sklearn.neighbors import KNeighborsClassifier
+from sklearn.ensemble import (
+    VotingClassifier, BaggingClassifier, RandomForestClassifier,
+    AdaBoostClassifier, GradientBoostingClassifier, StackingClassifier,
+)
+
+X, y = load_wine(return_X_y=True)
+base = [
+    ("lr", make_pipeline(StandardScaler(), LogisticRegression(max_iter=2000))),
+    ("dt", DecisionTreeClassifier(max_depth=4, random_state=42)),
+    ("knn", make_pipeline(StandardScaler(), KNeighborsClassifier(n_neighbors=7))),
+]
+
+models = {
+    "Soft Voting": VotingClassifier(base, voting="soft"),
+    "Bagging (OOB)": BaggingClassifier(DecisionTreeClassifier(random_state=42), n_estimators=80, oob_score=True, random_state=42),
+    "Random Forest": RandomForestClassifier(n_estimators=120, max_features="sqrt", random_state=42),
+    "AdaBoost": AdaBoostClassifier(DecisionTreeClassifier(max_depth=1), n_estimators=80, learning_rate=0.6, random_state=42),
+    "Gradient Boosting": GradientBoostingClassifier(n_estimators=120, learning_rate=0.08, subsample=0.8, random_state=42),
+    "Stacking (cv=5)": StackingClassifier(base, final_estimator=LogisticRegression(max_iter=2000), cv=5),
+}
+
+cv = RepeatedStratifiedKFold(n_splits=5, n_repeats=3, random_state=42)
+for name, clf in models.items():
+    scores = cross_val_score(clf, X, y, cv=cv, scoring="accuracy")
+    print(f"{name:18s} -> {scores.mean():.3f} ± {scores.std():.3f}")
+`,
+  },
+  {
+    id: 'clustering-lab',
+    stageRef: 'Chapters 17 & 18',
+    chapterId: 17,
+    title: 'Lab 09: K-Means & Hierarchical Clustering',
+    algorithm: 'K-Means & Agglomerative (Ch. 17–18)',
+    csvFilename: 'clustering_points_lab.csv',
+    pyFilename: 'lab09_kmeans_hierarchical.py',
+    recordCountLabel: '13 points · 8-pt K-Means + 5-pt Hierarchy',
+    taskSummary:
+      'Practice K-Means clustering (including Elbow WCSS and K-Means++ initialization) alongside Agglomerative Hierarchical Clustering (Single, Complete, and Average linkage with dendrogram cuts).',
+    learningObjectives: [
+      'Scale features with StandardScaler before Euclidean distance calculations.',
+      'Compare random initialization vs. K-Means++ and choose K using the Elbow & Silhouette scores.',
+      'Compare Single, Complete, and Average linkage dendrograms and slice into K clusters.',
+    ],
+    columns: ['Dataset', 'Point', 'X', 'Y'],
+    rows: [
+      ['KMeans_8pt', 'A', 1, 1], ['KMeans_8pt', 'B', 1, 2],
+      ['KMeans_8pt', 'C', 2, 1], ['KMeans_8pt', 'D', 2, 2],
+      ['KMeans_8pt', 'E', 7, 6], ['KMeans_8pt', 'F', 7, 7],
+      ['KMeans_8pt', 'G', 8, 6], ['KMeans_8pt', 'H', 8, 7],
+      ['Hier_5pt', 'A', 1, 1], ['Hier_5pt', 'B', 2, 1],
+      ['Hier_5pt', 'C', 4, 3], ['Hier_5pt', 'D', 5, 4],
+      ['Hier_5pt', 'E', 3, 2],
+    ],
+    colabUrl: 'https://colab.research.google.com/#create=true',
+    starterCode: `"""
+Lab 09: K-Means & Hierarchical Clustering (Lecture Datasets)
+Dataset: clustering_points_lab.csv
+"""
+import numpy as np
+from sklearn.cluster import KMeans, AgglomerativeClustering
+from scipy.cluster.hierarchy import linkage, fcluster
+
+X_km = np.array([[1,1],[1,2],[2,1],[2,2],[7,6],[7,7],[8,6],[8,7]])
+km = KMeans(n_clusters=2, init="k-means++", n_init=10, random_state=42).fit(X_km)
+print("K-Means labels:", km.labels_.tolist(), "| WCSS:", round(km.inertia_, 3))
+
+X_hc = np.array([[1,1],[2,1],[4,3],[5,4],[3,2]])
+for method in ["single", "complete", "average"]:
+    Z = linkage(X_hc, method=method)
+    print(f"Hierarchical ({method}):", fcluster(Z, t=2, criterion="maxclust").tolist())
 `,
   },
 ];

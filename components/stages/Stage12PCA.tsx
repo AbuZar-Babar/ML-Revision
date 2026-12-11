@@ -37,7 +37,7 @@ export default function Stage12PCA() {
         setAngleDeg(Math.round(pca.pc1AngleDeg));
       }, 1500);
     };
-    const unregister = registerProofHandler(13, runProof);
+    const unregister = registerProofHandler(19, runProof);
     return () => {
       unregister();
       clearT();

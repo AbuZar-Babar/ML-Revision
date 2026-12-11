@@ -171,73 +171,233 @@ export const NEW_STAGE_INTERACTIVE_EXAMPLES: Record<number, StageInteractiveExam
     },
   },
 
-  10: {
-    stageId: 10,
-    title: 'Ensemble Math: Voting Tie-Break, Bagging Variance & GBDT Shrinkage',
-    prompt:
-      'Explore how Forest size (M) shrinks variance, how AdaBoost weights stumps by error (ε), how Soft Voting breaks a 2-vs-1 Hard Voting tie, and how GBDT/XGBoost shrinkage (η, λ) scales residual updates.',
+  101: {
+    stageId: 11,
+    simpleVisualMode: true,
+    title: 'Everyday Voting Scenarios: Spam Check & Tie-Breaker',
+    prompt: 'Pick a preset below to watch Hard Voting vs. Soft Voting decide.',
     inputs: [
-      { key: 'trees', label: 'Forest Size (Trees)', symbol: 'M', min: 1, max: 25, step: 1 },
-      { key: 'err', label: 'Weak Stump Error Rate', symbol: 'ε', min: 0.05, max: 0.48, step: 0.01 },
-      { key: 'conf', label: '3rd Voter Confidence', symbol: 'p₃', min: 0.52, max: 0.98, step: 0.02 },
-      { key: 'eta', label: 'GBDT Learning Rate', symbol: 'η', min: 0.05, max: 1.0, step: 0.05 },
-      { key: 'lambda', label: 'XGBoost L2 Penalty', symbol: 'λ', min: 0.0, max: 5.0, step: 0.5 },
+      { key: 'c3', label: '3rd Expert Confidence', symbol: '%', min: 55, max: 95, step: 5, unit: '%' },
     ],
     presets: [
-      { id: 'single-tree', title: 'Single Unstable Tree', subtitle: 'M = 1, high prediction variance', values: { trees: 1, err: 0.35, conf: 0.65, eta: 0.3, lambda: 1.0 } },
-      { id: 'forest-15', title: '15-Tree Random Forest', subtitle: 'Dramatic variance collapse', values: { trees: 15, err: 0.20, conf: 0.70, eta: 0.3, lambda: 1.0 } },
-      { id: 'soft-tiebreak', title: 'Soft Voting Tie-Break', subtitle: '2 borderline 0.44s vs 1 confident 0.92', values: { trees: 15, err: 0.20, conf: 0.92, eta: 0.3, lambda: 1.0 } },
-      { id: 'gbdt-reg', title: 'Regularized GBDT / XGB', subtitle: 'Cautious η = 0.10, strong λ = 3.0', values: { trees: 20, err: 0.15, conf: 0.80, eta: 0.1, lambda: 3.0 } },
+      { id: 'tie-break', title: 'Borderline Tie-Break [45%, 45%, 90%]', subtitle: 'Hard counts 2 No vs 1 Yes; Soft sees 60% Yes!', values: { c3: 90 } },
+      { id: 'spam-email', title: 'Spam Email Check [45%, 45%, 60%]', subtitle: 'Mild 60% vote is not strong enough to flip', values: { c3: 60 } },
     ],
     evaluate: (v) => {
-      const m = Math.max(1, Math.round(v.trees ?? 15));
-      const eps = Math.min(0.49, Math.max(0.05, v.err ?? 0.2));
-      const p3 = Math.min(0.99, Math.max(0.5, v.conf ?? 0.92));
-      const eta = Math.min(1.0, Math.max(0.05, v.eta ?? 0.3));
-      const lam = Math.max(0, v.lambda ?? 1.0);
-
-      const singleVar = 1.0;
-      const rho = 0.15;
-      const ensVar = singleVar * (rho + (1 - rho) / m);
-      const varDropPct = (1 - ensVar / singleVar) * 100;
-      const alpha = 0.5 * Math.log((1 - eps) / eps);
-
-      const softMean = (0.44 + 0.44 + p3) / 3;
-      const softWins = softMean >= 0.5;
-
-      const G = 1.6;
-      const H = 0.6;
-      const wLeaf = G / (H + lam);
-      const gbdtStep = eta * wLeaf;
-
+      const p3 = v.c3 ?? 90;
+      const avg = Math.round((45 + 45 + p3) / 3);
+      const softYes = avg >= 50;
       return {
         steps: [
           {
-            label: 'Bagging Variance Reduction (M Bootstrapped Trees)',
-            math: `Var(Forest) = ρσ² + (1−ρ)σ² / ${m} = ${ensVar.toFixed(3)}  (−${varDropPct.toFixed(1)}% variance)`,
-            note: 'Averaging independent bootstrapped trees dramatically cuts unstable tree-to-tree swings.',
-            highlight: m >= 10 ? 'success' : 'amber',
+            label: '1. Hard Voting (Yes / No Hands)',
+            math: 'Votes = [No, No, Yes] → 2 No vs 1 Yes → Final Answer: No',
+            note: 'Counts simple majority hands regardless of how strong Expert #3 felt.',
+            highlight: 'amber',
           },
           {
-            label: 'Hard vs. Soft Voting on [0.44, 0.44, p₃]',
-            math: `Hard: [0, 0, 1] → Class 0  |  Soft: (0.44 + 0.44 + ${p3.toFixed(2)})/3 = ${softMean.toFixed(3)} → Class ${softWins ? 1 : 0}`,
-            note: softWins
-              ? 'Soft Voting flips the decision to Class 1 because the 3rd model’s confidence outweighs two 0.44 guesses.'
-              : 'When p₃ is low, both Hard and Soft Voting agree on Class 0.',
-            highlight: softWins ? 'primary' : 'amber',
-          },
-          {
-            label: 'AdaBoost α & GBDT/XGBoost Leaf Step (G=1.6, H=0.6)',
-            math: `AdaBoost α = ${alpha.toFixed(2)}  |  XGB w* = 1.6 / (0.6 + ${lam.toFixed(1)}) = ${wLeaf.toFixed(2)} → ΔF = η·w* = +${gbdtStep.toFixed(2)}`,
-            note: 'Lower η and higher L2 penalty λ keep sequential residual steps smooth against noisy points.',
-            highlight: 'success',
+            label: '2. Soft Voting (Average Confidence)',
+            math: `(45% + 45% + ${p3}%) ÷ 3 = ${avg}% → Final Answer: ${softYes ? 'Yes!' : 'No'}`,
+            note: softYes
+              ? 'Strong confidence breaks the borderline deadlock cleanly.'
+              : 'Even averaging still stays just under 50%.',
+            highlight: softYes ? 'success' : 'neutral',
           },
         ],
-        resultBadge: softWins ? 'Soft Vote Flipped!' : `${m}-Tree Ensemble`,
-        resultMetric: `−${varDropPct.toFixed(0)}% Var · ΔF = +${gbdtStep.toFixed(2)}`,
+        resultBadge: softYes ? 'Soft Vote Rescues Yes!' : 'Both Pick No',
+        resultMetric: `Soft Average = ${avg}%`,
+        resultTone: softYes ? 'success' : 'amber',
+        conclusion: 'Soft Voting outperforms Hard Voting whenever models output calibrated confidence percentages.',
+      };
+    },
+  },
+
+  102: {
+    stageId: 12,
+    simpleVisualMode: true,
+    title: 'Bootstrap Hat Check & Tree Averaging',
+    prompt: 'Test how drawing with put-back leaves unseen rows for a free test and calms wild trees.',
+    inputs: [
+      { key: 'trees', label: 'Trees in Bag', symbol: 'Trees', min: 1, max: 25, step: 1 },
+    ],
+    presets: [
+      { id: 'one-tree', title: '1 Tall Shaky Tree', subtitle: 'Chases random noise on its own', values: { trees: 1 } },
+      { id: 'bag-15', title: '15 Averaged Trees', subtitle: 'Random wiggles cancel out smoothly', values: { trees: 15 } },
+      { id: 'bag-25', title: '25 Averaged Trees', subtitle: 'Steady, reliable boundary', values: { trees: 25 } },
+    ],
+    evaluate: (v) => {
+      const m = Math.max(1, Math.round(v.trees ?? 15));
+      const wiggleDrop = Math.round((1 - 1 / m) * 100);
+      return {
+        steps: [
+          {
+            label: '1. Free Built-In Practice Check',
+            math: 'Inside each bag: ~63% unique cards | Skipped for free test: ~37%',
+            note: 'Every tree gets graded honestly on the ~37% it never saw.',
+            highlight: 'neutral',
+          },
+          {
+            label: '2. Noise Smoothing Power',
+            math: m === 1 ? '1 tree = Full raw noise wiggles (0% smoothed)' : `${m} averaged trees → ~${wiggleDrop}% random wiggle reduced`,
+            note: 'Adding more parallel trees makes predictions smoother without overfitting noise.',
+            highlight: m >= 10 ? 'success' : 'amber',
+          },
+        ],
+        resultBadge: m >= 10 ? 'Smooth & Stable' : 'Jumpy Single Tree',
+        resultMetric: `${m} Tree${m === 1 ? '' : 's'} · ~${wiggleDrop}% Smoother`,
         resultTone: m >= 10 ? 'success' : 'amber',
-        conclusion:
-          'Parallel Voting/Bagging stabilizes predictions, while AdaBoost/GBDT/XGBoost step sequentially along errors or regularized residuals.',
+        conclusion: 'Bagging uses bootstrap bags to test skipped rows for free and average unstable trees together.',
+      };
+    },
+  },
+
+  103: {
+    stageId: 13,
+    simpleVisualMode: true,
+    title: 'Random Forest: Breaking Copycat Trees & Shuffle Test',
+    prompt: 'Compare offering all clues at every split vs. hiding random clues per split.',
+    inputs: [
+      { key: 'hide', label: 'Clue Hiding Mode', symbol: 'Mode', min: 0, max: 1, step: 1, isBoolean: true, booleanLabels: ['All Clues (Copycats)', 'Random Handful (RF)'] },
+    ],
+    presets: [
+      { id: 'copycat', title: 'Plain Bagging (All Clues)', subtitle: 'All trees grab the same #1 clue first', values: { hide: 0 } },
+      { id: 'rf-mode', title: 'Random Forest (Hide Clues)', subtitle: 'Trees branch out and spot extra patterns', values: { hide: 1 } },
+    ],
+    evaluate: (v) => {
+      const isRf = (v.hide ?? 1) >= 1;
+      return {
+        steps: [
+          {
+            label: '1. How Diverse Are the Trees?',
+            math: isRf ? 'Random Clues Offered → Independent Trees (Great Vote!)' : 'All Clues Shown → Copycat Trees (~90% Look Alike)',
+            note: isRf ? 'Hiding dominant Clue #1 lets Clues #2 and #3 build diverse trees.' : 'When one loud feature dominates, every tree picks the same top cut.',
+            highlight: isRf ? 'success' : 'amber',
+          },
+          {
+            label: '2. Shuffle Test vs. Split Count',
+            math: 'Training Split Count over-credits noisy IDs | Test Shuffle Check drops fake IDs to ~0%',
+            note: 'Always validate feature importance by scrambling test columns.',
+            highlight: 'primary',
+          },
+        ],
+        resultBadge: isRf ? 'Diverse Forest!' : 'Copycat Risk',
+        resultMetric: isRf ? 'Independent Trees' : 'All Split Clue #1',
+        resultTone: isRf ? 'success' : 'amber',
+        conclusion: 'Random Forest prevents copycat trees by subsampling features at each split.',
+      };
+    },
+  },
+
+  104: {
+    stageId: 14,
+    simpleVisualMode: true,
+    title: 'AdaBoost Spotlight & Typo Sensitivity',
+    prompt: 'See how AdaBoost focuses on missed examples—and what happens when labels contain typos.',
+    inputs: [
+      { key: 'noisy', label: 'Wrong Training Labels', symbol: 'Noise', min: 0, max: 1, step: 1, isBoolean: true, booleanLabels: ['Clean Labels', '10% Label Typos'] },
+    ],
+    presets: [
+      { id: 'clean-ada', title: 'Clean Training Data', subtitle: 'Hard boundary cases get spotlighted nicely', values: { noisy: 0 } },
+      { id: 'noisy-ada', title: '10% Mislabeled Typos', subtitle: 'AdaBoost chases the misprinted rows!', values: { noisy: 1 } },
+    ],
+    evaluate: (v) => {
+      const hasNoise = (v.noisy ?? 0) >= 1;
+      return {
+        steps: [
+          {
+            label: '1. Mistake Spotlight Effect',
+            math: 'Correct dots shrink quietly | Missed dots double in spotlight weight next round',
+            note: 'Simple 1-cut helpers team up cleanly on genuine hard cases.',
+            highlight: 'primary',
+          },
+          {
+            label: '2. Reaction to 10% Label Typos',
+            math: hasNoise ? 'Warning: Later helpers bend around wrong labels → Test Score Drops' : 'Clean Data: Relay team sharpens boundary to high accuracy',
+            note: hasNoise ? 'Lower the step speed or try Random Forest on noisy labels.' : 'Try toggling Wrong Labels ON in the lab below to watch noisy dots balloon.',
+            highlight: hasNoise ? 'danger' : 'success',
+          },
+        ],
+        resultBadge: hasNoise ? 'Typo Chasing Risk' : 'Sharp Relay Focus',
+        resultMetric: hasNoise ? 'Noisy Outliers Swell' : 'Clean Boundary Gain',
+        resultTone: hasNoise ? 'danger' : 'success',
+        conclusion: 'AdaBoost turns weak 1-cut helpers into a sharp relay team, especially on clean datasets.',
+      };
+    },
+  },
+
+  105: {
+    stageId: 15,
+    simpleVisualMode: true,
+    title: 'House Price Ladder: Fixing the Leftover Gap',
+    prompt: 'Compare cautious small steps vs. reckless giant steps when closing leftover errors.',
+    inputs: [
+      { key: 'speed', label: 'Step Size %', symbol: '%', min: 10, max: 100, step: 10, unit: '%' },
+    ],
+    presets: [
+      { id: 'safe-xgb', title: 'Cautious XGBoost (20% Step)', subtitle: 'Slow steady fixes + safety brake', values: { speed: 20 } },
+      { id: 'fast-gb', title: 'Fast Reckless Step (100%)', subtitle: 'Jumps aggressively on every noise bump', values: { speed: 100 } },
+    ],
+    evaluate: (v) => {
+      const spd = v.speed ?? 20;
+      const fixAmt = Math.round(100 * (spd / 100));
+      const newGuess = 200 + fixAmt;
+      const remGap = 300 - newGuess;
+      return {
+        steps: [
+          {
+            label: '1. Starting House Estimate ($300k Target)',
+            math: 'Start Guess = $200k → Leftover Gap = +$100k too low',
+            note: 'Tree 1 looks ONLY at closing that +$100k gap.',
+            highlight: 'neutral',
+          },
+          {
+            label: `2. Apply ${spd}% Cautious Step`,
+            math: `Adjust +$${fixAmt}k → New Guess = $${newGuess}k (Remaining Gap = +$${remGap}k)`,
+            note: spd >= 90 ? 'Warning: 100% leaps can easily memorize noise! Small 10%–30% steps generalize best.' : 'Gentle steps let multiple tiny trees refine accurately with XGBoost safety brakes.',
+            highlight: spd >= 90 ? 'danger' : 'success',
+          },
+        ],
+        resultBadge: spd >= 90 ? 'Overfit Risk (No Brake)' : 'Safe Gentle Nudge',
+        resultMetric: `Now $${newGuess}k ($${remGap}k left)`,
+        resultTone: spd >= 90 ? 'danger' : 'success',
+        conclusion: 'Gradient Boosting & XGBoost nudge predictions closer step-by-step using leftover errors and safety guards.',
+      };
+    },
+  },
+
+  106: {
+    stageId: 16,
+    simpleVisualMode: true,
+    title: 'Stacking Manager: Fair Practice vs. Cheating',
+    prompt: 'See why judging helpers on unseen folds prevents memorized trees from tricking the Manager.',
+    inputs: [
+      { key: 'honest', label: 'Training Style', symbol: 'Mode', min: 0, max: 1, step: 1, isBoolean: true, booleanLabels: ['Cheating In-Sample', 'Fair Out-of-Fold'] },
+    ],
+    presets: [
+      { id: 'fair-oof', title: 'Fair Stacking (Out-of-Fold)', subtitle: 'Manager learns genuine real-world reliability', values: { honest: 1 } },
+      { id: 'cheating', title: 'Cheating (In-Sample Peek)', subtitle: 'Overfit tree fakes 100% and fools Manager!', values: { honest: 0 } },
+    ],
+    evaluate: (v) => {
+      const fair = (v.honest ?? 1) >= 1;
+      return {
+        steps: [
+          {
+            label: '1. What Scores Does the Manager See?',
+            math: fair ? 'Unseen Validation Fold Guesses → Realistic ~84% helper scores' : 'Memorized Training Guesses → Overfit Tree fakes 100%!',
+            note: fair ? 'Manager learns balanced trust weights across Line, Tree, and Neighbor.' : 'Cheating causes Manager to trust ONLY the memorized tree.',
+            highlight: fair ? 'success' : 'danger',
+          },
+          {
+            label: '2. Stacking vs. Holdout Blending',
+            math: 'Stacking uses all data via rotating folds | Blending saves 1 quick 30% holdout quiz',
+            note: 'Both keep Manager inputs honest and out-of-sample!',
+            highlight: 'primary',
+          },
+        ],
+        resultBadge: fair ? 'Leak-Free Stacking!' : 'Memorization Trap!',
+        resultMetric: fair ? 'Fair Fold Practice' : 'Overfit Tree Cheated',
+        resultTone: fair ? 'success' : 'danger',
+        conclusion: 'Never train a Stacking Manager on in-sample training guesses—use rotating Out-of-Fold CV or Holdout Blending.',
       };
     },
   },
@@ -417,6 +577,147 @@ export const NEW_STAGE_INTERACTIVE_EXAMPLES: Record<number, StageInteractiveExam
           Math.abs(dhDz) < 0.08
             ? 'When φ′(z₁) collapses near 0 (saturated Sigmoid or negative ReLU), weight w₁ barely updates even when Loss is high.'
             : 'The Chain Rule routes exact error credit backward so both w₁ and w₂ descend the loss surface together.',
+      };
+    },
+  },
+
+  107: {
+    stageId: 107,
+    title: 'K-Means Nearest-Centroid Assignment & Reassignment Check',
+    prompt:
+      'Compare how Point D = (2, 2) gets assigned before vs. after Cluster 2’s centroid moves up toward E–H.',
+    inputs: [
+      { key: 'mu2x', label: 'Cluster 2 Centroid X', symbol: 'μ₂ₓ', min: 2.0, max: 7.5, step: 0.5 },
+      { key: 'mu2y', label: 'Cluster 2 Centroid Y', symbol: 'μ₂ᵧ', min: 1.5, max: 6.5, step: 0.5 },
+    ],
+    presets: [
+      {
+        id: 'round-1',
+        title: 'Round 1 Initial μ₂(3.0, 2.0)',
+        subtitle: 'Point D starts closer to Cluster 2',
+        values: { mu2x: 3.0, mu2y: 2.0 },
+      },
+      {
+        id: 'round-2',
+        title: 'Round 2 Updated μ₂(6.5, 5.5)',
+        subtitle: 'μ₂ jumps up → D switches to Cluster 1!',
+        values: { mu2x: 6.5, mu2y: 5.5 },
+      },
+      {
+        id: 'final',
+        title: 'Converged μ₂(7.5, 6.5)',
+        subtitle: 'Stable separation of {A–D} and {E–H}',
+        values: { mu2x: 7.5, mu2y: 6.5 },
+      },
+    ],
+    evaluate: (v) => {
+      const dx = 2;
+      const dy = 2;
+      const mu1x = 1.33;
+      const mu1y = 1.33;
+      const mu2x = v.mu2x ?? 3.0;
+      const mu2y = v.mu2y ?? 2.0;
+      const d1 = Math.hypot(dx - mu1x, dy - mu1y);
+      const d2 = Math.hypot(dx - mu2x, dy - mu2y);
+      const assigned = d1 <= d2 ? 'Cluster 1' : 'Cluster 2';
+
+      return {
+        steps: [
+          {
+            label: 'Distance from Point D(2, 2) to Cluster 1 Centroid',
+            math: `d(D, μ₁) = √((2 − 1.33)² + (2 − 1.33)²) = ${d1.toFixed(3)}`,
+            note: 'Cluster 1 sits tightly around A, B, C in the bottom-left.',
+            highlight: d1 <= d2 ? 'success' : 'neutral',
+          },
+          {
+            label: 'Distance from Point D(2, 2) to Cluster 2 Centroid',
+            math: `d(D, μ₂) = √((2 − ${mu2x.toFixed(1)})² + (2 − ${mu2y.toFixed(1)})²) = ${d2.toFixed(3)}`,
+            note: 'As E, F, G, H pull μ₂ upward, distance from D to μ₂ grows rapidly.',
+            highlight: d2 < d1 ? 'amber' : 'neutral',
+          },
+          {
+            label: 'Compare & Assign to Nearest Centroid',
+            math: `${Math.min(d1, d2).toFixed(3)} < ${Math.max(d1, d2).toFixed(3)}  →  D ∈ ${assigned}`,
+            note: 'Points can switch clusters whenever a centroid update changes which center is nearest.',
+            highlight: 'primary',
+          },
+        ],
+        resultBadge: `D Assigned → ${assigned}`,
+        resultMetric: `d₁=${d1.toFixed(2)} vs d₂=${d2.toFixed(2)}`,
+        resultTone: d1 <= d2 ? 'success' : 'amber',
+        conclusion:
+          d1 <= d2
+            ? 'Point D switches cleanly into Cluster 1 alongside A, B, C.'
+            : 'Because initial μ₂(3,2) is closer to D(2,2), D temporarily joins Cluster 2 in Round 1.',
+      };
+    },
+  },
+
+  108: {
+    stageId: 108,
+    title: 'Cross-Cluster Linkage Calculator (Single, Complete, Average)',
+    prompt:
+      'Compare how Single, Complete, and Average linkage measure the distance between two clusters G₁ = {P, Q} and G₂ = {R, S} from their pairwise distances.',
+    inputs: [
+      { key: 'dpr', label: 'd(P, R)', symbol: 'd₁', min: 1, max: 10, step: 1 },
+      { key: 'dqs', label: 'd(Q, S)', symbol: 'd₄', min: 1, max: 12, step: 1 },
+    ],
+    presets: [
+      {
+        id: 'slide-practice',
+        title: 'Lecture Practice (min=2, max=8)',
+        subtitle: 'Matches Practice Q2 from slides',
+        values: { dpr: 2, dqs: 8 },
+      },
+      {
+        id: 'outlier-spike',
+        title: 'Outlier Pair Spike (max=12)',
+        subtitle: 'Shows Complete Linkage sensitivity to outliers',
+        values: { dpr: 2, dqs: 12 },
+      },
+      {
+        id: 'tight-pair',
+        title: 'Tight Cross-Cluster Gap',
+        subtitle: 'All pairs close together',
+        values: { dpr: 3, dqs: 5 },
+      },
+    ],
+    evaluate: (v) => {
+      const d1 = v.dpr ?? 2;
+      const d2 = 6;
+      const d3 = 4;
+      const d4 = v.dqs ?? 8;
+      const arr = [d1, d2, d3, d4];
+      const single = Math.min(...arr);
+      const complete = Math.max(...arr);
+      const avg = arr.reduce((a, b) => a + b, 0) / 4;
+
+      return {
+        steps: [
+          {
+            label: 'Single Linkage (Minimum Cross-Cluster Pair)',
+            math: `D_single = min(${arr.join(', ')}) = ${single.toFixed(2)}`,
+            note: 'Uses only the closest pair — can chain groups together via a single close bridge.',
+            highlight: 'primary',
+          },
+          {
+            label: 'Complete Linkage (Maximum Cross-Cluster Pair)',
+            math: `D_complete = max(${arr.join(', ')}) = ${complete.toFixed(2)}`,
+            note: 'Uses only the farthest pair — favors compact groups, but one outlier spikes the distance.',
+            highlight: complete >= 10 ? 'danger' : 'amber',
+          },
+          {
+            label: 'Average Linkage (Mean of All 4 Pairs)',
+            math: `D_avg = (${arr.join(' + ')}) / 4 = ${avg.toFixed(2)}`,
+            note: 'Compromises smoothly between Single and Complete by averaging all cross pairs.',
+            highlight: 'success',
+          },
+        ],
+        resultBadge: `Single ${single} · Avg ${avg.toFixed(1)} · Complete ${complete}`,
+        resultMetric: `Spread = ${complete - single}`,
+        resultTone: complete >= 10 ? 'amber' : 'success',
+        conclusion:
+          'Single always gives the smallest distance, Complete gives the largest, and Average sits in between.',
       };
     },
   },

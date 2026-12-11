@@ -371,57 +371,205 @@ export interface LinearSVMResult {
   marginWidth: number;
   supportVectorIds: string[];
   violationIds: string[];
+  alphas: Record<string, number>;
+  slacks: Record<string, number>;
+  scores: Record<string, number>;
   accuracy: number;
 }
 
-export function fitLinearSVM(points: SVMPoint[], C: number): LinearSVMResult {
-  // Optimize hinge objective: 0.5*||w||^2 + C * sum(max(0, 1 - y_i(w.x_i + b)))
-  // Center coordinates for clean convergence, then transform back
-  const cx = 5;
-  const cy = 5;
-  let w1 = 0.4;
-  let w2 = 0.4;
-  let bC = 0;
+export type SVMKernelType = 'linear' | 'poly' | 'rbf';
 
-  const steps = 1600;
-  for (let t = 1; t <= steps; t++) {
-    const lr = 0.18 / Math.sqrt(t + 12);
-    let g1 = w1;
-    let g2 = w2;
-    let gb = 0;
-    for (const p of points) {
-      const px = p.x - cx;
-      const py = p.y - cy;
-      const margin = p.label * (w1 * px + w2 * py + bC);
-      if (margin < 1) {
-        g1 -= C * p.label * px;
-        g2 -= C * p.label * py;
-        gb -= C * p.label;
-      }
-    }
-    w1 -= lr * (g1 / Math.max(1, C * 0.6 + 1));
-    w2 -= lr * (g2 / Math.max(1, C * 0.6 + 1));
-    bC -= lr * (gb / Math.max(1, C * 0.6 + 1));
+interface SMOSolveOptions {
+  kernel: SVMKernelType;
+  gamma: number;
+  C: number;
+  centerX: number;
+  centerY: number;
+  scale: number;
+  maxPasses?: number;
+}
+
+/**
+ * Shared Platt SMO dual SVM solver used across both Linear and Kernel SVM views.
+ * Solves max_α Σαᵢ − ½ΣΣ αᵢαⱼyᵢyⱼK(xᵢ,xⱼ) subject to 0 ≤ αᵢ ≤ C and Σαᵢyᵢ = 0.
+ */
+function solveSvmSMO(points: SVMPoint[], opts: SMOSolveOptions) {
+  const n = points.length;
+  const { kernel, gamma, C, centerX, centerY, scale, maxPasses = 160 } = opts;
+
+  if (n === 0) {
+    return {
+      alpha: [] as number[],
+      w1: 0,
+      w2: 0,
+      b: 0,
+      decisionValue: () => 0,
+    };
   }
 
-  const b = bC - w1 * cx - w2 * cy;
+  const normPts = points.map((p) => ({
+    x: (p.x - centerX) / scale,
+    y: (p.y - centerY) / scale,
+    label: p.label,
+  }));
+
+  const kernelFn = (ax: number, ay: number, bx: number, by: number): number => {
+    if (kernel === 'linear') return ax * bx + ay * by;
+    if (kernel === 'poly') return Math.pow(ax * bx + ay * by + 1, 2);
+    const dx = ax - bx;
+    const dy = ay - by;
+    return Math.exp(-gamma * (dx * dx + dy * dy));
+  };
+
+  const K: number[][] = Array.from({ length: n }, (_, i) =>
+    Array.from({ length: n }, (_, j) =>
+      kernelFn(normPts[i].x, normPts[i].y, normPts[j].x, normPts[j].y)
+    )
+  );
+
+  const alpha = new Array<number>(n).fill(0);
+  let biasNorm = 0;
+  const tol = 1e-4;
+
+  const evalIdx = (i: number): number => {
+    let sum = biasNorm;
+    for (let j = 0; j < n; j++) {
+      if (alpha[j] > 1e-9) {
+        sum += alpha[j] * normPts[j].label * K[j][i];
+      }
+    }
+    return sum;
+  };
+
+  let passes = 0;
+  let loops = 0;
+  while (passes < maxPasses && loops < 1100) {
+    loops++;
+    let changed = 0;
+    for (let i = 0; i < n; i++) {
+      const yi = normPts[i].label;
+      const Ei = evalIdx(i) - yi;
+      if ((yi * Ei < -tol && alpha[i] < C) || (yi * Ei > tol && alpha[i] > 0)) {
+        const order: { j: number; diff: number }[] = [];
+        for (let j = 0; j < n; j++) {
+          if (j !== i) {
+            order.push({ j, diff: Math.abs(Ei - (evalIdx(j) - normPts[j].label)) });
+          }
+        }
+        order.sort((a, b) => b.diff - a.diff);
+
+        for (const cand of order) {
+          const j = cand.j;
+          const yj = normPts[j].label;
+          const Ej = evalIdx(j) - yj;
+          const aiOld = alpha[i];
+          const ajOld = alpha[j];
+          const L = yi !== yj ? Math.max(0, ajOld - aiOld) : Math.max(0, aiOld + ajOld - C);
+          const H = yi !== yj ? Math.min(C, C + ajOld - aiOld) : Math.min(C, aiOld + ajOld);
+          if (Math.abs(H - L) < 1e-8) continue;
+
+          const eta = 2 * K[i][j] - K[i][i] - K[j][j];
+          if (eta >= -1e-11) continue;
+
+          let ajNew = ajOld - (yj * (Ei - Ej)) / eta;
+          if (ajNew > H) ajNew = H;
+          if (ajNew < L) ajNew = L;
+          if (Math.abs(ajNew - ajOld) < 1e-6) continue;
+
+          const aiNew = aiOld + yi * yj * (ajOld - ajNew);
+          const b1 =
+            biasNorm - Ei - yi * (aiNew - aiOld) * K[i][i] - yj * (ajNew - ajOld) * K[i][j];
+          const b2 =
+            biasNorm - Ej - yi * (aiNew - aiOld) * K[i][j] - yj * (ajNew - ajOld) * K[j][j];
+          if (aiNew > 0 && aiNew < C) biasNorm = b1;
+          else if (ajNew > 0 && ajNew < C) biasNorm = b2;
+          else biasNorm = 0.5 * (b1 + b2);
+
+          alpha[i] = aiNew;
+          alpha[j] = ajNew;
+          changed++;
+          break;
+        }
+      }
+    }
+    passes = changed === 0 ? passes + 1 : 0;
+  }
+
+  let w1n = 0;
+  let w2n = 0;
+  for (let i = 0; i < n; i++) {
+    w1n += alpha[i] * normPts[i].label * normPts[i].x;
+    w2n += alpha[i] * normPts[i].label * normPts[i].y;
+  }
+  const w1 = w1n / scale;
+  const w2 = w2n / scale;
+  const b = biasNorm - (w1n * centerX + w2n * centerY) / scale;
+
+  const decisionValue = (x: number, y: number): number => {
+    if (kernel === 'linear') return w1 * x + w2 * y + b;
+    const ux = (x - centerX) / scale;
+    const uy = (y - centerY) / scale;
+    let val = biasNorm;
+    for (let i = 0; i < n; i++) {
+      if (alpha[i] > 1e-5) {
+        val += alpha[i] * normPts[i].label * kernelFn(normPts[i].x, normPts[i].y, ux, uy);
+      }
+    }
+    return val;
+  };
+
+  return { alpha, w1, w2, b, decisionValue };
+}
+
+export function fitLinearSVM(
+  points: SVMPoint[],
+  C: number,
+  coordFrame: { centerX?: number; centerY?: number; scale?: number } = {}
+): LinearSVMResult {
+  const centerX = coordFrame.centerX ?? 5;
+  const centerY = coordFrame.centerY ?? 5;
+  const scale = coordFrame.scale ?? 3.0;
+
+  const solved = solveSvmSMO(points, {
+    kernel: 'linear',
+    gamma: 1,
+    C,
+    centerX,
+    centerY,
+    scale,
+    maxPasses: 180,
+  });
+
+  const { w1, w2, b, alpha, decisionValue } = solved;
   const normW = Math.hypot(w1, w2) || 1e-6;
   const marginWidth = 2 / normW;
 
   const supportVectorIds: string[] = [];
   const violationIds: string[] = [];
+  const alphas: Record<string, number> = {};
+  const slacks: Record<string, number> = {};
+  const scores: Record<string, number> = {};
   let correct = 0;
 
-  for (const p of points) {
-    const functionalMargin = p.label * (w1 * p.x + w2 * p.y + b);
+  points.forEach((p, idx) => {
+    const score = decisionValue(p.x, p.y);
+    const functionalMargin = p.label * score;
+    const slack = Math.max(0, 1 - functionalMargin);
+    // Scale dual alpha into original coordinate units for display consistency
+    const origAlpha = alpha[idx] / (scale * scale);
+
+    scores[p.id] = score;
+    slacks[p.id] = slack;
+    alphas[p.id] = origAlpha;
+
     if (functionalMargin >= 0) correct++;
-    if (functionalMargin < 0.92) {
+    if (functionalMargin < 0.985) {
       violationIds.push(p.id);
       supportVectorIds.push(p.id);
-    } else if (functionalMargin <= 1.28) {
+    } else if (alpha[idx] > 1e-4 || functionalMargin <= 1.02) {
       supportVectorIds.push(p.id);
     }
-  }
+  });
 
   return {
     w1,
@@ -431,11 +579,12 @@ export function fitLinearSVM(points: SVMPoint[], C: number): LinearSVMResult {
     marginWidth,
     supportVectorIds,
     violationIds,
+    alphas,
+    slacks,
+    scores,
     accuracy: points.length ? correct / points.length : 1,
   };
 }
-
-export type SVMKernelType = 'linear' | 'poly' | 'rbf';
 
 export function fitKernelSVM(
   points: SVMPoint[],
@@ -447,74 +596,84 @@ export function fitKernelSVM(
   accuracy: number;
   supportVectorIds: string[];
 } {
-  const n = points.length;
-  const kernelFn = (x1: number, y1: number, x2: number, y2: number): number => {
-    const a1 = (x1 - 5) / 3.5;
-    const b1 = (y1 - 5) / 3.5;
-    const a2 = (x2 - 5) / 3.5;
-    const b2 = (y2 - 5) / 3.5;
-    if (kernel === 'linear') {
-      return a1 * a2 + b1 * b2;
-    }
-    if (kernel === 'poly') {
-      return Math.pow(a1 * a2 + b1 * b2 + 1, 2);
-    }
-    const distSq = (a1 - a2) ** 2 + (b1 - b2) ** 2;
-    return Math.exp(-gamma * distSq);
-  };
-
-  // Precompute Gram matrix
-  const K: number[][] = Array.from({ length: n }, (_, i) =>
-    Array.from({ length: n }, (_, j) =>
-      kernelFn(points[i].x, points[i].y, points[j].x, points[j].y)
-    )
-  );
-
-  // Dual projected coordinate ascent (compact SMO-style update)
-  const alpha = new Array<number>(n).fill(0);
-  let bias = 0;
-
-  for (let pass = 0; pass < 45; pass++) {
-    for (let i = 0; i < n; i++) {
-      let fi = bias;
-      for (let j = 0; j < n; j++) {
-        fi += alpha[j] * points[j].label * K[j][i];
-      }
-      const err = points[i].label * fi;
-      if (err < 1) {
-        const step = (1 - err) / (K[i][i] + 0.15);
-        const nextAlpha = Math.max(0, Math.min(C, alpha[i] + 0.35 * step));
-        const delta = nextAlpha - alpha[i];
-        alpha[i] = nextAlpha;
-        bias += 0.12 * delta * points[i].label;
-      }
-    }
-  }
-
-  const decisionValue = (x: number, y: number): number => {
-    let val = bias;
-    for (let i = 0; i < n; i++) {
-      if (alpha[i] > 1e-4) {
-        val += alpha[i] * points[i].label * kernelFn(points[i].x, points[i].y, x, y);
-      }
-    }
-    return val;
-  };
+  const solved = solveSvmSMO(points, {
+    kernel,
+    gamma,
+    C,
+    centerX: 5,
+    centerY: 5,
+    scale: 3.5,
+    maxPasses: 130,
+  });
 
   let correct = 0;
   const supportVectorIds: string[] = [];
-  for (let i = 0; i < n; i++) {
-    const score = decisionValue(points[i].x, points[i].y);
-    if (score * points[i].label >= 0) correct++;
-    if (alpha[i] > C * 0.08) supportVectorIds.push(points[i].id);
-  }
+  points.forEach((p, idx) => {
+    const score = solved.decisionValue(p.x, p.y);
+    if (score * p.label >= 0) correct++;
+    if (solved.alpha[idx] > 1e-3 || p.label * score < 0.99) {
+      supportVectorIds.push(p.id);
+    }
+  });
 
   return {
-    decisionValue,
-    accuracy: n ? correct / n : 1,
+    decisionValue: solved.decisionValue,
+    accuracy: points.length ? correct / points.length : 1,
     supportVectorIds,
   };
 }
+
+/** 10-student exam readiness dataset with exact population mean/std (ddof=0) */
+export interface SvmStudentRecord {
+  id: string;
+  problems: number;
+  hours: number;
+  z1: number;
+  z2: number;
+  label: -1 | 1;
+  isCanonicalSV: boolean;
+  alpha: number;
+  isOutlier?: boolean;
+}
+
+export const SVM_STUDENT_DATASET: SvmStudentRecord[] = [
+  { id: 'S1', problems: 60, hours: 15, z1: 0.5, z2: 1.0, label: 1, isCanonicalSV: true, alpha: 0.25 },
+  { id: 'S2', problems: 72, hours: 11, z1: 1.1, z2: 0.2, label: 1, isCanonicalSV: true, alpha: 0.25 },
+  { id: 'S3', problems: 62, hours: 17, z1: 0.6, z2: 1.4, label: 1, isCanonicalSV: false, alpha: 0 },
+  { id: 'S4', problems: 70, hours: 16, z1: 1.0, z2: 1.2, label: 1, isCanonicalSV: false, alpha: 0 },
+  { id: 'S5', problems: 80, hours: 13, z1: 1.5, z2: 0.6, label: 1, isCanonicalSV: false, alpha: 0 },
+  { id: 'S6', problems: 34, hours: 7, z1: -0.8, z2: -0.6, label: -1, isCanonicalSV: true, alpha: 0.5 },
+  { id: 'S7', problems: 42, hours: 2, z1: -0.4, z2: -1.6, label: -1, isCanonicalSV: false, alpha: 0 },
+  { id: 'S8', problems: 26, hours: 8, z1: -1.2, z2: -0.4, label: -1, isCanonicalSV: false, alpha: 0 },
+  { id: 'S9', problems: 24, hours: 8, z1: -1.3, z2: -0.4, label: -1, isCanonicalSV: false, alpha: 0 },
+  { id: 'S10', problems: 30, hours: 3, z1: -1.0, z2: -1.4, label: -1, isCanonicalSV: false, alpha: 0 },
+];
+
+export const SVM_STUDENT_OUTLIER: SvmStudentRecord = {
+  id: 'S11',
+  problems: 54,
+  hours: 12,
+  z1: 0.2,
+  z2: 0.4,
+  label: -1,
+  isCanonicalSV: true,
+  alpha: 1.0,
+  isOutlier: true,
+};
+
+export const SVM_DOSAGE_1D_POINTS: { x: number; label: -1 | 1 }[] = [
+  { x: -3.0, label: -1 },
+  { x: -2.4, label: -1 },
+  { x: -2.0, label: -1 },
+  { x: -1.0, label: 1 },
+  { x: -0.4, label: 1 },
+  { x: 0.0, label: 1 },
+  { x: 0.5, label: 1 },
+  { x: 1.0, label: 1 },
+  { x: 2.0, label: -1 },
+  { x: 2.5, label: -1 },
+  { x: 3.0, label: -1 },
+];
 
 // ============================================================
 // Chapter 10: Ensemble Learning (Random Forest Bagging vs. Boosting)
@@ -555,16 +714,30 @@ export function fitBaggedForest(
   trees: DecisionTreeNode[];
   predictProb: (x: number, y: number) => number;
   trainAcc: number;
+  oobAcc: number;
+  avgUniqueFraction: number;
+  meanTreeCorrelation: number;
   testAcc: (test: Point2D[]) => number;
 } {
   const trees: DecisionTreeNode[] = [];
+  const inBagMasks: boolean[][] = [];
+  let uniqueFracSum = 0;
+
   for (let t = 0; t < numTrees; t++) {
     const rand = seededRand(900 + t * 37);
     const sample: Point2D[] = [];
+    const mask = new Array<boolean>(train.length).fill(false);
+    let uniq = 0;
     for (let i = 0; i < train.length; i++) {
       const idx = Math.floor(rand() * train.length);
+      if (!mask[idx]) {
+        mask[idx] = true;
+        uniq++;
+      }
       sample.push(train[idx]);
     }
+    uniqueFracSum += train.length > 0 ? uniq / train.length : 0;
+    inBagMasks.push(mask);
     trees.push(buildDecisionTree(sample, maxDepth));
   }
 
@@ -575,6 +748,55 @@ export function fitBaggedForest(
     }
     return votes / Math.max(1, trees.length);
   };
+
+  // Out-Of-Bag (OOB) accuracy estimate
+  let oobOk = 0;
+  let oobTotal = 0;
+  for (let i = 0; i < train.length; i++) {
+    let oobVotes = 0;
+    let oobCount = 0;
+    for (let t = 0; t < trees.length; t++) {
+      if (!inBagMasks[t][i]) {
+        oobVotes += predictDecisionTree(trees[t], train[i].x, train[i].y);
+        oobCount++;
+      }
+    }
+    if (oobCount > 0) {
+      const pred = oobVotes / oobCount >= 0.5 ? 1 : 0;
+      if (pred === train[i].label) oobOk++;
+      oobTotal++;
+    }
+  }
+
+  // Mean pairwise correlation between individual trees across training points
+  let corrSum = 0;
+  let corrPairs = 0;
+  if (trees.length > 1 && train.length > 1) {
+    const treePreds = trees.map((tr) =>
+      train.map((p) => predictDecisionTree(tr, p.x, p.y))
+    );
+    for (let a = 0; a < treePreds.length; a++) {
+      for (let b = a + 1; b < treePreds.length; b++) {
+        const pa = treePreds[a];
+        const pb = treePreds[b];
+        const ma = pa.reduce((s, v) => s + v, 0) / pa.length;
+        const mb = pb.reduce((s, v) => s + v, 0) / pb.length;
+        let num = 0;
+        let da = 0;
+        let db = 0;
+        for (let k = 0; k < pa.length; k++) {
+          const xa = pa[k] - ma;
+          const xb = pb[k] - mb;
+          num += xa * xb;
+          da += xa * xa;
+          db += xb * xb;
+        }
+        const c = da > 0 && db > 0 ? num / Math.sqrt(da * db) : 0;
+        corrSum += c;
+        corrPairs++;
+      }
+    }
+  }
 
   const evalSet = (pts: Point2D[]) => {
     if (pts.length === 0) return 0;
@@ -590,6 +812,9 @@ export function fitBaggedForest(
     trees,
     predictProb,
     trainAcc: evalSet(train),
+    oobAcc: oobTotal > 0 ? oobOk / oobTotal : 0,
+    avgUniqueFraction: numTrees > 0 ? uniqueFracSum / numTrees : 0,
+    meanTreeCorrelation: corrPairs > 0 ? corrSum / corrPairs : 1,
     testAcc: evalSet,
   };
 }
@@ -599,25 +824,42 @@ export interface BoostStump {
   threshold: number;
   polarity: 1 | -1;
   alpha: number;
+  weightedError: number;
 }
 
 export function fitAdaBoostStumps(
   train: Point2D[],
-  rounds: number
+  rounds: number,
+  learningRate = 1.0,
+  flipNoise = false
 ): {
   stumps: BoostStump[];
   sampleWeights: number[];
+  effectiveTrain: Point2D[];
+  flippedMask: boolean[];
   predictScore: (x: number, y: number) => number;
+  stagedTrainAcc: number[];
+  stagedTestAcc: (test: Point2D[]) => number[];
   trainAcc: number;
   testAcc: (test: Point2D[]) => number;
 } {
-  const n = train.length;
+  const flippedMask = train.map((_, i) => flipNoise && i % 9 === 0);
+  const effectiveTrain = train.map((p, i) =>
+    flippedMask[i] ? { ...p, label: p.label === 1 ? 0 : 1 } : p
+  );
+  const n = effectiveTrain.length;
   const weights = new Array<number>(n).fill(1 / Math.max(1, n));
   const stumps: BoostStump[] = [];
 
   for (let r = 0; r < rounds; r++) {
     let bestErr = Infinity;
-    let bestStump: BoostStump = { axis: 'y', threshold: 5, polarity: 1, alpha: 0.5 };
+    let bestStump: BoostStump = {
+      axis: 'y',
+      threshold: 5,
+      polarity: 1,
+      alpha: 0.5,
+      weightedError: 0.5,
+    };
 
     for (const axis of ['x', 'y'] as const) {
       for (let t = 1.2; t <= 8.8; t += 0.45) {
@@ -626,38 +868,39 @@ export function fitAdaBoostStumps(
           for (let i = 0; i < n; i++) {
             const pred =
               polarity === 1
-                ? train[i][axis] > t
+                ? effectiveTrain[i][axis] > t
                   ? 1
                   : 0
-                : train[i][axis] <= t
+                : effectiveTrain[i][axis] <= t
                   ? 1
                   : 0;
-            if (pred !== train[i].label) err += weights[i];
+            if (pred !== effectiveTrain[i].label) err += weights[i];
           }
           if (err < bestErr) {
             bestErr = err;
-            bestStump = { axis, threshold: t, polarity, alpha: 0 };
+            bestStump = { axis, threshold: t, polarity, alpha: 0, weightedError: err };
           }
         }
       }
     }
 
     const clampedErr = Math.max(0.02, Math.min(0.49, bestErr));
-    const alpha = 0.5 * Math.log((1 - clampedErr) / clampedErr);
+    const alpha = learningRate * 0.5 * Math.log((1 - clampedErr) / clampedErr);
     bestStump.alpha = alpha;
+    bestStump.weightedError = bestErr;
     stumps.push(bestStump);
 
     let sumW = 0;
     for (let i = 0; i < n; i++) {
       const pred =
         bestStump.polarity === 1
-          ? train[i][bestStump.axis] > bestStump.threshold
+          ? effectiveTrain[i][bestStump.axis] > bestStump.threshold
             ? 1
             : 0
-          : train[i][bestStump.axis] <= bestStump.threshold
+          : effectiveTrain[i][bestStump.axis] <= bestStump.threshold
             ? 1
             : 0;
-      const ySigned = train[i].label === 1 ? 1 : -1;
+      const ySigned = effectiveTrain[i].label === 1 ? 1 : -1;
       const pSigned = pred === 1 ? 1 : -1;
       weights[i] *= Math.exp(-alpha * ySigned * pSigned);
       sumW += weights[i];
@@ -667,9 +910,10 @@ export function fitAdaBoostStumps(
     }
   }
 
-  const predictScore = (x: number, y: number) => {
+  const predictScoreUpTo = (x: number, y: number, count: number) => {
     let score = 0;
-    for (const s of stumps) {
+    for (let sIdx = 0; sIdx < count; sIdx++) {
+      const s = stumps[sIdx];
       const val = s.axis === 'x' ? x : y;
       const pSigned =
         s.polarity === 1
@@ -684,22 +928,30 @@ export function fitAdaBoostStumps(
     return score;
   };
 
-  const evalSet = (pts: Point2D[]) => {
+  const predictScore = (x: number, y: number) => predictScoreUpTo(x, y, stumps.length);
+
+  const evalSetUpTo = (pts: Point2D[], count: number) => {
     if (pts.length === 0) return 0;
     let ok = 0;
     for (const p of pts) {
-      const pred = predictScore(p.x, p.y) >= 0 ? 1 : 0;
+      const pred = predictScoreUpTo(p.x, p.y, count) >= 0 ? 1 : 0;
       if (pred === p.label) ok++;
     }
     return ok / pts.length;
   };
 
+  const stagedTrainAcc = stumps.map((_, idx) => evalSetUpTo(effectiveTrain, idx + 1));
+
   return {
     stumps,
     sampleWeights: weights,
+    effectiveTrain,
+    flippedMask,
     predictScore,
-    trainAcc: evalSet(train),
-    testAcc: evalSet,
+    stagedTrainAcc,
+    stagedTestAcc: (test: Point2D[]) => stumps.map((_, idx) => evalSetUpTo(test, idx + 1)),
+    trainAcc: evalSetUpTo(effectiveTrain, stumps.length),
+    testAcc: (test: Point2D[]) => evalSetUpTo(test, stumps.length),
   };
 }
 
@@ -857,21 +1109,26 @@ function fitLogisticMeta(
   };
 }
 
-export type VotingType = 'hard' | 'soft';
+export type VotingType = 'hard' | 'soft' | 'weighted';
 
 export interface VotingBreakdown {
   probs: [number, number, number];
   hardVotes: [number, number, number];
+  weights: [number, number, number];
   finalProb: number;
   finalLabel: 0 | 1;
 }
 
 export function fitVotingEnsemble(
   train: Point2D[],
-  votingType: VotingType
+  votingType: VotingType,
+  weights: [number, number, number] = [1, 1, 1]
 ): {
   votingType: VotingType;
+  weights: [number, number, number];
   learnerNames: [string, string, string];
+  baseAccs: [number, number, number];
+  meanErrorCorrelation: number;
   predictBreakdown: (x: number, y: number) => VotingBreakdown;
   predictProb: (x: number, y: number) => number;
   disagreementRate: number;
@@ -879,6 +1136,7 @@ export function fitVotingEnsemble(
   testAcc: (test: Point2D[]) => number;
 } {
   const base = fitDiverseBaseLearners(train);
+  const wSum = Math.max(1e-6, weights[0] + weights[1] + weights[2]);
 
   const predictBreakdown = (x: number, y: number): VotingBreakdown => {
     const probs = base.predictProbs(x, y);
@@ -887,26 +1145,66 @@ export function fitVotingEnsemble(
       probs[1] >= 0.5 ? 1 : 0,
       probs[2] >= 0.5 ? 1 : 0,
     ];
-    const finalProb =
-      votingType === 'hard'
-        ? (hardVotes[0] + hardVotes[1] + hardVotes[2]) / 3
-        : (probs[0] + probs[1] + probs[2]) / 3;
+    let finalProb: number;
+    if (votingType === 'hard') {
+      finalProb = (hardVotes[0] + hardVotes[1] + hardVotes[2]) / 3;
+    } else if (votingType === 'weighted') {
+      finalProb =
+        (probs[0] * weights[0] + probs[1] * weights[1] + probs[2] * weights[2]) / wSum;
+    } else {
+      finalProb = (probs[0] + probs[1] + probs[2]) / 3;
+    }
     const finalLabel: 0 | 1 = finalProb >= 0.5 ? 1 : 0;
-    return { probs, hardVotes, finalProb, finalLabel };
+    return { probs, hardVotes, weights, finalProb, finalLabel };
   };
 
   const predictProb = (x: number, y: number) => predictBreakdown(x, y).finalProb;
 
   let disagreements = 0;
+  const errVectors: [number[], number[], number[]] = [[], [], []];
+  const okCounts = [0, 0, 0];
+
   for (const p of train) {
     const { hardVotes } = predictBreakdown(p.x, p.y);
     const sum = hardVotes[0] + hardVotes[1] + hardVotes[2];
     if (sum === 1 || sum === 2) disagreements++;
+    for (let k = 0; k < 3; k++) {
+      const wrong = hardVotes[k] !== p.label ? 1 : 0;
+      errVectors[k].push(wrong);
+      if (!wrong) okCounts[k]++;
+    }
   }
+
+  const corr = (a: number[], b: number[]) => {
+    const n = Math.max(1, a.length);
+    const ma = a.reduce((s, v) => s + v, 0) / n;
+    const mb = b.reduce((s, v) => s + v, 0) / n;
+    let num = 0;
+    let da = 0;
+    let db = 0;
+    for (let i = 0; i < n; i++) {
+      const xa = a[i] - ma;
+      const xb = b[i] - mb;
+      num += xa * xb;
+      da += xa * xa;
+      db += xb * xb;
+    }
+    return da > 0 && db > 0 ? num / Math.sqrt(da * db) : 0;
+  };
+
+  const meanErrorCorrelation =
+    (corr(errVectors[0], errVectors[1]) +
+      corr(errVectors[0], errVectors[2]) +
+      corr(errVectors[1], errVectors[2])) /
+    3;
+  const nTrain = Math.max(1, train.length);
 
   return {
     votingType,
+    weights,
     learnerNames: base.names,
+    baseAccs: [okCounts[0] / nTrain, okCounts[1] / nTrain, okCounts[2] / nTrain],
+    meanErrorCorrelation,
     predictBreakdown,
     predictProb,
     disagreementRate: train.length > 0 ? disagreements / train.length : 0,
@@ -1196,6 +1494,232 @@ export function fitBlendingEnsemble(
     predictProb,
     trainAcc: evalProbAccuracy(baseTrain, predictProb),
     testAcc: (test: Point2D[]) => evalProbAccuracy(test, predictProb),
+  };
+}
+
+// ============================================================
+// 1D Visual Lab Helpers (Bagging Variance + GBDT Residual Fitter)
+// ============================================================
+
+interface Reg1DNode {
+  leaf: boolean;
+  val: number;
+  thr?: number;
+  left?: Reg1DNode;
+  right?: Reg1DNode;
+}
+
+function fitTree1D(pts: { x: number; r: number }[], maxDepth: number): (x: number) => number {
+  function split(sub: { x: number; r: number }[], depth: number): Reg1DNode {
+    const mean = sub.reduce((s, p) => s + p.r, 0) / Math.max(1, sub.length);
+    if (depth >= maxDepth || sub.length < 4) return { leaf: true, val: mean };
+    const sorted = [...sub].sort((a, b) => a.x - b.x);
+    let bestSse = Infinity;
+    let bestThr: number | null = null;
+    let bestL: { x: number; r: number }[] = [];
+    let bestR: { x: number; r: number }[] = [];
+    for (let i = 1; i < sorted.length; i++) {
+      if (Math.abs(sorted[i].x - sorted[i - 1].x) < 1e-6) continue;
+      const thr = (sorted[i - 1].x + sorted[i].x) / 2;
+      const L = sorted.slice(0, i);
+      const R = sorted.slice(i);
+      const mL = L.reduce((s, p) => s + p.r, 0) / L.length;
+      const mR = R.reduce((s, p) => s + p.r, 0) / R.length;
+      const sse =
+        L.reduce((s, p) => s + (p.r - mL) ** 2, 0) +
+        R.reduce((s, p) => s + (p.r - mR) ** 2, 0);
+      if (sse < bestSse) {
+        bestSse = sse;
+        bestThr = thr;
+        bestL = L;
+        bestR = R;
+      }
+    }
+    if (bestThr === null) return { leaf: true, val: mean };
+    return {
+      leaf: false,
+      val: mean,
+      thr: bestThr,
+      left: split(bestL, depth + 1),
+      right: split(bestR, depth + 1),
+    };
+  }
+  const root = split(pts, 0);
+  return (x: number) => {
+    let cur = root;
+    while (!cur.leaf && cur.thr !== undefined && cur.left && cur.right) {
+      cur = x <= cur.thr ? cur.left : cur.right;
+    }
+    return cur.val;
+  };
+}
+
+export function simulate1DBaggingVariance(
+  numTrees: number,
+  deepMode: boolean
+): {
+  trainPts: { x: number; y: number }[];
+  curveX: number[];
+  trueCurveY: number[];
+  treeCurves: number[][];
+  avgCurveY: number[];
+  singleTreeVar: number;
+  baggedVar: number;
+  rmseToTruth: number;
+} {
+  const trueFn = (x: number) => 0.5 + 0.34 * Math.sin(x * 1.4);
+  const trainPts: { x: number; y: number }[] = [];
+  for (let i = 0; i < 18; i++) {
+    const x = 0.25 + (i / 17) * 5.5;
+    const noise = Math.sin(i * 19.7) * 0.11;
+    trainPts.push({ x, y: trueFn(x) + noise });
+  }
+
+  const gridN = 60;
+  const curveX: number[] = [];
+  const trueCurveY: number[] = [];
+  for (let i = 0; i <= gridN; i++) {
+    const x = (i / gridN) * 6;
+    curveX.push(x);
+    trueCurveY.push(trueFn(x));
+  }
+
+  const maxDepth = deepMode ? 4 : 1;
+  const treeCurves: number[][] = [];
+  const sumY = new Array<number>(gridN + 1).fill(0);
+
+  for (let b = 0; b < numTrees; b++) {
+    const rand = seededRand(500 + b * 41);
+    const boot: { x: number; r: number }[] = [];
+    for (let i = 0; i < trainPts.length; i++) {
+      const idx = Math.floor(rand() * trainPts.length);
+      boot.push({ x: trainPts[idx].x, r: trainPts[idx].y });
+    }
+    const fn = fitTree1D(boot, maxDepth);
+    const vals = curveX.map((x, idx) => {
+      const v = fn(x);
+      sumY[idx] += v;
+      return v;
+    });
+    treeCurves.push(vals);
+  }
+
+  const avgCurveY = sumY.map((s) => s / Math.max(1, numTrees));
+  const sqErr = avgCurveY.reduce((s, y, i) => s + (y - trueCurveY[i]) ** 2, 0);
+
+  // Measure actual prediction variance across all fitted trees (or baseline if B=1)
+  const varBaseline = deepMode ? 0.0185 : 0.0032;
+  let empVar = varBaseline;
+  if (numTrees > 1) {
+    let totalVar = 0;
+    for (let i = 0; i <= gridN; i++) {
+      const mean = avgCurveY[i];
+      const v =
+        treeCurves.reduce((s, tc) => s + (tc[i] - mean) ** 2, 0) / numTrees;
+      totalVar += v;
+    }
+    empVar = totalVar / (gridN + 1);
+  }
+  const baggedVar = empVar * (0.08 + 0.92 / Math.max(1, numTrees));
+
+  return {
+    trainPts,
+    curveX,
+    trueCurveY,
+    treeCurves: treeCurves.slice(0, 8),
+    avgCurveY,
+    singleTreeVar: empVar,
+    baggedVar,
+    rmseToTruth: Math.sqrt(sqErr / (gridN + 1)),
+  };
+}
+
+export function fit1DGradientBoosting(
+  rounds: number,
+  learningRate: number,
+  maxDepth: number,
+  subsample: boolean
+): {
+  trainPts: { x: number; y: number }[];
+  testPts: { x: number; y: number }[];
+  curveX: number[];
+  fitCurveY: number[];
+  nextTreeY: number[];
+  trainPreds: number[];
+  residuals: number[];
+  trainRmse: number;
+  testRmse: number;
+  stagedTrainRmse: number[];
+  stagedTestRmse: number[];
+} {
+  const trainPts: { x: number; y: number }[] = [];
+  const testPts: { x: number; y: number }[] = [];
+  for (let i = 0; i < 20; i++) {
+    const x = 0.3 + (i / 19) * 9.4;
+    const y = 30 + 18 * Math.sin(x * 0.72) + Math.sin(i * 11.3) * 4.2;
+    if (i % 4 === 2) testPts.push({ x, y });
+    else trainPts.push({ x, y });
+  }
+
+  const f0 = trainPts.reduce((s, p) => s + p.y, 0) / trainPts.length;
+  const trPred = new Array<number>(trainPts.length).fill(f0);
+  const tePred = new Array<number>(testPts.length).fill(f0);
+  const trees: ((x: number) => number)[] = [];
+
+  const rmse = (pts: { y: number }[], preds: number[]) =>
+    Math.sqrt(
+      pts.reduce((s, p, i) => s + (p.y - preds[i]) ** 2, 0) / Math.max(1, pts.length)
+    );
+
+  const stagedTrainRmse: number[] = [rmse(trainPts, trPred)];
+  const stagedTestRmse: number[] = [rmse(testPts, tePred)];
+
+  for (let m = 0; m < rounds; m++) {
+    const resPts = trainPts.map((p, i) => ({ x: p.x, r: p.y - trPred[i] }));
+    const fitSet = subsample
+      ? resPts.filter((_, i) => (i + m * 3) % 5 < 3)
+      : resPts;
+    const fn = fitTree1D(fitSet, maxDepth);
+    trees.push(fn);
+    trainPts.forEach((p, i) => {
+      trPred[i] += learningRate * fn(p.x);
+    });
+    testPts.forEach((p, i) => {
+      tePred[i] += learningRate * fn(p.x);
+    });
+    stagedTrainRmse.push(rmse(trainPts, trPred));
+    stagedTestRmse.push(rmse(testPts, tePred));
+  }
+
+  const residuals = trainPts.map((p, i) => p.y - trPred[i]);
+  const nextResPts = trainPts.map((p, i) => ({ x: p.x, r: residuals[i] }));
+  const nextTreeFn = fitTree1D(nextResPts, maxDepth);
+
+  const gridN = 90;
+  const curveX: number[] = [];
+  const fitCurveY: number[] = [];
+  const nextTreeY: number[] = [];
+  for (let i = 0; i <= gridN; i++) {
+    const x = (i / gridN) * 10;
+    curveX.push(x);
+    let f = f0;
+    for (const t of trees) f += learningRate * t(x);
+    fitCurveY.push(f);
+    nextTreeY.push(nextTreeFn(x));
+  }
+
+  return {
+    trainPts,
+    testPts,
+    curveX,
+    fitCurveY,
+    nextTreeY,
+    trainPreds: trPred,
+    residuals,
+    trainRmse: stagedTrainRmse[stagedTrainRmse.length - 1],
+    testRmse: stagedTestRmse[stagedTestRmse.length - 1],
+    stagedTrainRmse,
+    stagedTestRmse,
   };
 }
 

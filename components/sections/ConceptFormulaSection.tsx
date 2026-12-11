@@ -26,6 +26,7 @@ export default function ConceptFormulaSection({
 
   const stage = getStageById(stageId);
   const primer = STAGE_PRIMERS[stageId] ?? STAGE_PRIMERS[1];
+  const isSimple = Boolean(primer.simpleVisualMode);
 
   return (
     <div className="space-y-8">
@@ -67,10 +68,12 @@ export default function ConceptFormulaSection({
         </div>
       </section>
 
-      {/* Visual Intuition (Left) + Core Equations (Right) */}
+      {/* Visual Intuition (Left) + Core Rules / Equations (Right) */}
       <section className="space-y-3">
         <div className="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
-          Visual Diagram &amp; Mathematical Blueprint
+          {isSimple
+            ? 'Visual Picture & Plain-English Rules'
+            : 'Visual Diagram & Mathematical Blueprint'}
         </div>
         <div className="grid gap-6 lg:grid-cols-12 items-start">
           <div className="lg:col-span-6">
@@ -90,7 +93,13 @@ export default function ConceptFormulaSection({
                   {formula.label}
                 </div>
 
-                <div className="rounded-xl border border-slate-200/80 dark:border-slate-800 bg-slate-50 dark:bg-slate-950 px-4 py-3.5 font-mono text-base sm:text-lg font-semibold tabular-nums text-slate-900 dark:text-slate-100 leading-relaxed overflow-x-auto">
+                <div
+                  className={`rounded-xl border border-slate-200/80 dark:border-slate-800 bg-slate-50 dark:bg-slate-950 px-4 py-3.5 text-slate-900 dark:text-slate-100 leading-relaxed ${
+                    isSimple
+                      ? 'text-sm sm:text-[15px] font-medium'
+                      : 'font-mono text-base sm:text-lg font-semibold tabular-nums overflow-x-auto'
+                  }`}
+                >
                   {formula.parts.map((part, pIdx) => {
                     if (!part.symbolKey) {
                       return <span key={pIdx}>{part.text}</span>;
@@ -111,7 +120,7 @@ export default function ConceptFormulaSection({
                               : part.symbolKey ?? null
                           )
                         }
-                        className={`inline-block rounded px-1.5 py-0.5 mx-0.5 transition-colors cursor-pointer ${
+                        className={`inline-block rounded px-1.5 py-0.5 mx-0.5 font-semibold transition-colors cursor-pointer ${
                           isHighlighted
                             ? 'bg-blue-700 dark:bg-blue-600 text-white'
                             : 'bg-blue-50 dark:bg-blue-950/60 text-blue-800 dark:text-blue-300 hover:bg-blue-100 dark:hover:bg-blue-900/60'
@@ -134,15 +143,26 @@ export default function ConceptFormulaSection({
         </div>
       </section>
 
-      {/* Dedicated Symbol-by-Symbol Cards */}
+      {/* Dedicated Symbol-by-Symbol / Core Ideas Cards */}
       <section className="space-y-3">
         <div className="flex flex-wrap items-baseline justify-between gap-2">
           <div className="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
-            <Sigma className="h-3.5 w-3.5 text-blue-700 dark:text-blue-400" />
-            <span>Key Symbols &amp; Notation ({primer.glossary.length})</span>
+            {isSimple ? (
+              <>
+                <Lightbulb className="h-3.5 w-3.5 text-blue-700 dark:text-blue-400" />
+                <span>Core Ideas in Plain English ({primer.glossary.length})</span>
+              </>
+            ) : (
+              <>
+                <Sigma className="h-3.5 w-3.5 text-blue-700 dark:text-blue-400" />
+                <span>Key Symbols &amp; Notation ({primer.glossary.length})</span>
+              </>
+            )}
           </div>
           <span className="text-xs text-slate-500 dark:text-slate-400">
-            Hover or click any card or equation symbol to highlight it
+            {isSimple
+              ? 'Hover or click any card or highlighted phrase above to connect the ideas'
+              : 'Hover or click any card or equation symbol to highlight it'}
           </span>
         </div>
 
@@ -169,7 +189,9 @@ export default function ConceptFormulaSection({
                 <div className="space-y-2.5">
                   <div className="flex items-center justify-between gap-2">
                     <span
-                      className={`font-mono text-sm font-bold px-2.5 py-0.5 rounded-md ${
+                      className={`${
+                        isSimple ? 'text-xs' : 'font-mono text-sm'
+                      } font-bold px-2.5 py-0.5 rounded-md ${
                         isActive
                           ? 'bg-blue-700 dark:bg-blue-600 text-white'
                           : 'bg-blue-50 dark:bg-blue-950/60 text-blue-700 dark:text-blue-300'
@@ -186,8 +208,12 @@ export default function ConceptFormulaSection({
                   </p>
                 </div>
 
-                <div className="pt-2.5 border-t border-slate-100 dark:border-slate-800 font-mono text-[11px] text-slate-500 dark:text-slate-400">
-                  e.g. {item.example}
+                <div
+                  className={`pt-2.5 border-t border-slate-100 dark:border-slate-800 ${
+                    isSimple ? 'text-xs' : 'font-mono text-[11px]'
+                  } text-slate-500 dark:text-slate-400`}
+                >
+                  {isSimple ? `Example: ${item.example}` : `e.g. ${item.example}`}
                 </div>
               </button>
             );

@@ -66,7 +66,7 @@ export default function GlossaryPage() {
           ML Glossary &amp; Formula Reference
         </h1>
         <p className="text-sm text-slate-600 dark:text-slate-400">
-          Quick lookup for terms, symbols, and all 17 chapter equations.
+          Quick lookup for terms, symbols, and all 22 chapter summaries.
         </p>
       </header>
 
@@ -86,7 +86,7 @@ export default function GlossaryPage() {
             {
               id: 'formulas',
               tabId: 'glossary-tab-formulas',
-              label: '17-Chapter Formulas',
+              label: '22-Chapter Formulas',
               icon: <Sigma className="h-3.5 w-3.5" aria-hidden="true" />,
             },
             {

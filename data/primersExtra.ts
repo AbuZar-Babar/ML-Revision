@@ -169,4 +169,151 @@ export const EXTRA_STAGE_PRIMERS: Record<number, StagePrimer> = {
       conclusion: 'Click words and toggle "tired" vs. "wide" in the Visual Lab.',
     },
   },
+  107: {
+    stageId: 107,
+    intuition:
+      'K-Means groups unlabeled observations into K compact clusters by repeating two simple steps: assign every point to its nearest centroid using Euclidean distance, then move each centroid to the arithmetic mean of its assigned points until memberships stop changing.',
+    analogyTitle: 'Everyday Analogy: Placing K Coffee Kiosks Across Campus',
+    analogyText:
+      'Drop K temporary kiosks on campus. Every student walks to the nearest kiosk (Assignment). Next, each kiosk moves to the center of gravity of the students who visited it (Update). After a few rounds, some boundary students switch kiosks as kiosks glide — until nobody switches anymore!',
+    formulas: [
+      {
+        label: '1. Euclidean Distance & Centroid Mean Update',
+        parts: [
+          { text: 'd(x, μ_k) = √Σ(x_j − μ_kj)²   |   ' },
+          { text: 'μ_k', symbolKey: 'mu' },
+          { text: ' = (1 / |C_k|) Σ_{x ∈ C_k} x' },
+        ],
+        caption: 'First scale mismatched features (e.g. Income vs. Children) so large numbers do not dominate distance.',
+      },
+      {
+        label: '2. WCSS Objective (Inertia)',
+        parts: [
+          { text: 'J = Σ_{k=1}^K Σ_{x_i ∈ C_k} ' },
+          { text: '‖x_i − μ_k‖²', symbolKey: 'wcss' },
+        ],
+        caption: 'WCSS shrinks monotonically toward 0 as K grows — pick K via domain need or the Elbow bend + Silhouette Score.',
+      },
+    ],
+    glossary: [
+      {
+        key: 'mu',
+        symbol: 'μ_k',
+        name: 'Cluster Centroid',
+        meaning: 'Arithmetic mean vector (balance point) of all observations currently assigned to cluster k.',
+        example: 'Mean of {(1,1),(1,2),(2,1),(2,2)} = (1.5, 1.5)',
+      },
+      {
+        key: 'wcss',
+        symbol: 'WCSS',
+        name: 'Within-Cluster Sum of Squares (Inertia)',
+        meaning: 'Total squared distance from every point to its own assigned centroid; lower means tighter groups.',
+        example: 'Drops sharply until the Elbow at K = 3, then flattens',
+      },
+      {
+        key: 'kpp',
+        symbol: 'K-Means++',
+        name: 'Smart Centroid Initialization',
+        meaning: 'Spreads starting centroids apart with probability proportional to D(x)² to avoid bad local minima.',
+        example: 'Default init="k-means++" in Scikit-Learn',
+      },
+    ],
+    workedExample: {
+      scenario:
+        'In the 8-point lecture dataset, μ₁⁽¹⁾ = (1.333, 1.333) and μ₂⁽¹⁾ = (6.4, 5.6). Check Point D = (2, 2).',
+      steps: [
+        {
+          label: 'Measure Distance to Both Updated Centroids',
+          math: 'd(D, μ₁⁽¹⁾) = √((2−1.333)²+(2−1.333)²) ≈ 0.943   |   d(D, μ₂⁽¹⁾) = √((2−6.4)²+(2−5.6)²) ≈ 5.685',
+          note: 'Earlier, D was closer to initial μ₂(3, 2) at distance 1.000.',
+        },
+        {
+          label: 'Re-Assign to Nearer Centroid',
+          math: '0.943 < 5.685  →  Point D switches from Cluster 2 to Cluster 1!',
+          note: 'After updating μ₁⁽²⁾=(1.5,1.5) and μ₂⁽²⁾=(7.5,6.5), no point switches again — converged!',
+        },
+      ],
+      conclusion:
+        'Points can change clusters across iterations whenever centroid updates shift who is nearest.',
+    },
+  },
+  108: {
+    stageId: 108,
+    intuition:
+      'Unlike K-Means, Hierarchical Clustering does not ask for K in advance. Agglomerative clustering starts with every point as its own cluster, stores all pairwise distances in an n × n proximity matrix, and repeatedly merges the closest pair into a nested tree called a Dendrogram.',
+    analogyTitle: 'Everyday Analogy: Family Tree & Horizontal Slicing',
+    analogyText:
+      'Think of organizing students from closest lab partners up to whole departments. You build the complete tree first, then place a horizontal ruler across the tree at whatever similarity level makes sense — the number of vertical branches your ruler crosses gives you K!',
+    formulas: [
+      {
+        label: 'Three Linkage Rules Between Clusters G₁ and G₂',
+        parts: [
+          { text: 'Single: ', symbolKey: 'single' },
+          { text: 'min d(x,y)   |   ' },
+          { text: 'Complete: ', symbolKey: 'complete' },
+          { text: 'max d(x,y)   |   ' },
+          { text: 'Average: ', symbolKey: 'avg' },
+          { text: 'mean d(x,y)' },
+        ],
+        caption: 'After each merge, recompute distances from the new cluster to remaining clusters using the chosen linkage.',
+      },
+      {
+        label: 'Horizontal Dendrogram Cut Rule',
+        parts: [
+          { text: 'Clusters Kept = ' },
+          { text: 'vertical branches crossed', symbolKey: 'cut' },
+          { text: '  (= n − merges below cut)' },
+        ],
+        caption: 'Cut across the widest vertical gap where no merges occur to find natural cluster separation.',
+      },
+    ],
+    glossary: [
+      {
+        key: 'single',
+        symbol: 'D_single',
+        name: 'Single Linkage (Minimum)',
+        meaning: 'Distance between the nearest cross-cluster pair; can create elongated chains through bridge points.',
+        example: 'min(2.24, 1.41) = 1.41',
+      },
+      {
+        key: 'complete',
+        symbol: 'D_complete',
+        name: 'Complete Linkage (Maximum)',
+        meaning: 'Distance between the farthest cross-cluster pair; favors compact groups but is sensitive to outliers.',
+        example: 'max(2.24, 1.41) = 2.24',
+      },
+      {
+        key: 'avg',
+        symbol: 'D_average',
+        name: 'Average Linkage (Mean)',
+        meaning: 'Arithmetic mean of all cross-cluster pairwise distances; compromises between Single and Complete.',
+        example: '(2.24 + 1.41) / 2 = 1.825 ≈ 1.83',
+      },
+      {
+        key: 'cut',
+        symbol: 'Cut',
+        name: 'Dendrogram & Horizontal Cut',
+        meaning: 'Tree diagram recording merge order and heights; slicing horizontally yields flat clusters.',
+        example: '5 leaves after 3 binary merges below the cut → 5 − 3 = 2 clusters',
+      },
+    ],
+    workedExample: {
+      scenario:
+        'Given cluster G₁ = {A, B} and singleton E with d(A, E) = 2.24 and d(B, E) = 1.41, compare all 3 linkages.',
+      steps: [
+        {
+          label: 'Single vs. Complete Linkage',
+          math: 'D_single = min(2.24, 1.41) = 1.41   |   D_complete = max(2.24, 1.41) = 2.24',
+          note: 'Notice Complete wait-merges E much higher up than Single!',
+        },
+        {
+          label: 'Average Linkage',
+          math: 'D_average = (2.24 + 1.41) / 2 = 1.825 ≈ 1.83',
+          note: 'Every cross-cluster pair contributes equally.',
+        },
+      ],
+      conclusion:
+        'Because Single, Complete, and Average define cluster distance differently, the same 5 points produce different dendrogram shapes and cut gaps.',
+    },
+  },
 };

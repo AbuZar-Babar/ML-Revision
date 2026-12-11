@@ -108,7 +108,7 @@ export default function Stage3Taxonomy() {
 
   // Visual Proof automation: walk through all 3 modes & run K-Means steps
   useEffect(() => {
-    return registerProofHandler(12, () => {
+    return registerProofHandler(17, () => {
       clearTimers();
       setMode('regression');
       handleResetKMeans();

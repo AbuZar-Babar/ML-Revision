@@ -35,7 +35,7 @@ function AppShell() {
         <div className="mx-auto flex max-w-[1320px] flex-wrap items-center justify-between gap-4 px-6 text-xs text-slate-500 dark:text-slate-400">
           <span>ML Studio Lab — Interactive Machine Learning Course</span>
           <span>
-            5 Units · 17 Interactive Chapters · Concept, Lab, Python &amp; Quiz
+            6 Units · 23 Interactive Chapters · Concept, Lab, Python &amp; Quiz
           </span>
         </div>
       </footer>

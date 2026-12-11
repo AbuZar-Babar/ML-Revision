@@ -94,7 +94,7 @@ function scoreAlgorithm(
       score -= 10;
     }
   } else if (
-    ['random-forest', 'svm-rbf', 'mlp', 'cnn', 'transformer'].includes(algo.id)
+    ['random-forest', 'boosting-stacking', 'svm-rbf', 'mlp', 'cnn', 'transformer'].includes(algo.id)
   ) {
     score += 16;
     reasons.push('high predictive capacity');
@@ -149,7 +149,7 @@ export default function ComparePage() {
         <p className="text-sm text-slate-600 dark:text-slate-400 max-w-3xl leading-relaxed">
           Know when to choose Regression, SVM, Trees, K-Means, Q-Learning, CNNs,
           or Transformers. Pick your task, data shape, and priority below to get
-          instant model recommendations, or scan the full 15-algorithm table.
+          instant model recommendations, or scan the full {ALGORITHM_COMPARISONS.length}-algorithm table.
         </p>
       </header>
 
@@ -282,7 +282,7 @@ export default function ComparePage() {
             id="compare-table-heading"
             className="font-display text-lg font-bold text-slate-900 dark:text-slate-100"
           >
-            All 15 Core Algorithms
+            All {ALGORITHM_COMPARISONS.length} Core Algorithms
           </h2>
 
           <TabStrip

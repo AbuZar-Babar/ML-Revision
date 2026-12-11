@@ -155,7 +155,7 @@ export default function Stage14Backprop() {
         }, 220);
       }, 650);
     };
-    const unregister = registerProofHandler(15, runProof);
+    const unregister = registerProofHandler(21, runProof);
     return () => {
       unregister();
       if (timerRef.current) {

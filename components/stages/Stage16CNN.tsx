@@ -122,7 +122,7 @@ export default function Stage16CNN() {
         }
       }, 220);
     };
-    const unregister = registerProofHandler(16, runProof);
+    const unregister = registerProofHandler(22, runProof);
     return () => unregister();
   }, [registerProofHandler]);
 

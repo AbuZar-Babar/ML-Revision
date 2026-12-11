@@ -72,7 +72,7 @@ export default function FormulaCheatSheetModal() {
           <div className="space-y-0.5">
             <div className="flex items-center gap-2 text-xs font-semibold text-blue-700 dark:text-blue-400">
               <BookOpen className="h-3.5 w-3.5" aria-hidden="true" />
-              <span>Quick Reference · All 17 Chapters</span>
+              <span>Quick Reference · All 23 Chapters</span>
             </div>
             <h1
               id="cheat-sheet-title"
@@ -96,7 +96,7 @@ export default function FormulaCheatSheetModal() {
                 {
                   id: 'formulas',
                   tabId: 'cheat-tab-formulas',
-                  label: 'All 17 Chapter Formulas',
+                  label: 'All 23 Chapter Summaries',
                 },
               ]}
             />
@@ -121,7 +121,7 @@ export default function FormulaCheatSheetModal() {
               className="space-y-4"
             >
               <p className="text-sm text-slate-600 dark:text-slate-400 leading-relaxed">
-                Every equation across our 5-unit course builds on these core mathematical symbols.
+                Core concepts and key rules across all 6 units.
               </p>
 
               <div className="grid gap-3.5 sm:grid-cols-2">
@@ -155,7 +155,7 @@ export default function FormulaCheatSheetModal() {
               className="space-y-4"
             >
               <p className="text-sm text-slate-600 dark:text-slate-400 leading-relaxed">
-                Exam-ready equation summary across all 17 chapters. Click any row to jump directly to its Concept &amp; Formula view.
+                Exam-ready rules and formulas across all 23 chapters. Click any row to jump directly to its chapter view.
               </p>
 
               <div className="divide-y divide-slate-200 dark:divide-slate-800 rounded-2xl border border-slate-200 dark:border-slate-800 overflow-hidden">

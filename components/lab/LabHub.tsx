@@ -80,9 +80,6 @@ export default function LabHub() {
   const handleSelectLab = (id: string) => {
     setSelectedLabId(id);
     setSearchQuery('');
-    tabRefs.current
-      .get(id)
-      ?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
   };
 
   const handleLabTabKeyDown = (
@@ -140,7 +137,7 @@ export default function LabHub() {
     <main
       id="main-content"
       tabIndex={-1}
-      className="mx-auto max-w-[1320px] px-6 sm:px-8 py-10 space-y-6 outline-none"
+      className="mx-auto max-w-[1320px] px-6 sm:px-8 py-10 space-y-6 outline-none overflow-x-hidden"
     >
       {/* Header Row */}
       <header className="pb-6 border-b border-slate-200 dark:border-slate-800 space-y-1.5 max-w-3xl">
@@ -164,7 +161,7 @@ export default function LabHub() {
       <div
         role="tablist"
         aria-label="Lab Assignment Modules"
-        className="ml-tablist flex flex-nowrap items-center gap-2 overflow-x-auto pb-1"
+        className="ml-tablist grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5"
       >
         {LAB_DATASETS.map((lab, idx) => {
           const active = lab.id === activeLab.id;
@@ -182,16 +179,16 @@ export default function LabHub() {
               tabIndex={active ? 0 : -1}
               onClick={() => handleSelectLab(lab.id)}
               onKeyDown={(e) => handleLabTabKeyDown(e, idx)}
-              className={`ml-tab flex-none rounded-2xl border px-4 py-2.5 text-left transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+              className={`ml-tab w-full min-w-0 rounded-2xl border px-4 py-2.5 text-left transition-colors cursor-pointer ${
                 active
                   ? 'border-blue-700 dark:border-blue-400 bg-blue-50 dark:bg-blue-950/50 text-blue-900 dark:text-blue-200'
                   : 'border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-300 hover:border-slate-300 dark:hover:border-slate-700'
               }`}
             >
-              <div className="font-mono text-[11px] text-slate-500 dark:text-slate-400">
+              <div className="font-mono text-[11px] text-slate-500 dark:text-slate-400 truncate">
                 Lab 0{idx + 1} · {lab.csvFilename}
               </div>
-              <div className="text-sm font-semibold mt-0.5">{lab.algorithm}</div>
+              <div className="text-sm font-semibold mt-0.5 truncate">{lab.algorithm}</div>
             </button>
           );
         })}
@@ -283,7 +280,7 @@ export default function LabHub() {
         {/* Dual Pane: Dataset CSV Viewer (Left) + Starter Python Template (Right) */}
         <div className="grid gap-6 lg:grid-cols-12 items-start">
           {/* Left: In-Browser CSV Preview Table */}
-          <div className="lg:col-span-5 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5">
+          <div className="min-w-0 lg:col-span-5 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5">
             <div className="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-slate-100 dark:border-slate-800">
               <div className="flex items-center gap-2">
                 <Table2
@@ -385,7 +382,7 @@ export default function LabHub() {
           </div>
 
           {/* Right: Syntax-Highlighted Python Starter Template */}
-          <div className="lg:col-span-7 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5">
+          <div className="min-w-0 lg:col-span-7 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5">
             <div className="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-slate-100 dark:border-slate-800">
               <div className="flex items-center gap-2">
                 <Code2

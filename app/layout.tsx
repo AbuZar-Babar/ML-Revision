@@ -30,18 +30,18 @@ export const viewport: Viewport = {
 export const metadata: Metadata = {
   title: 'ML Studio Lab — Interactive Machine Learning Teaching Platform',
   description:
-    'Interactive 5-unit, 17-chapter machine learning teaching and simulation platform featuring Concept & Formula breakdowns, live Visual Labs, Python walkthroughs, and classroom quizzes.',
+    'Interactive 6-unit, 23-chapter machine learning teaching and simulation platform featuring visual concepts, interactive labs, Python walkthroughs, and classroom quizzes.',
   openGraph: {
     title: 'ML Studio Lab — Interactive Machine Learning Teaching Platform',
     description:
-      'Master machine learning concepts visually before writing code across 17 interactive chapters, live math equations, and classic Python lab datasets.',
+      'Master machine learning concepts visually before writing code across 23 interactive chapters, visual simulations, and classic Python lab datasets.',
     type: 'website',
   },
   twitter: {
     card: 'summary_large_image',
     title: 'ML Studio Lab — Interactive Machine Learning Teaching Platform',
     description:
-      'Interactive 17-chapter machine learning teaching platform with live simulations, Python code walkthroughs, and classroom quizzes.',
+      'Interactive 23-chapter machine learning teaching platform with live simulations, Python code walkthroughs, and classroom quizzes.',
   },
 };
 

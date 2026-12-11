@@ -40,8 +40,14 @@ import Stage5LogisticReg from '@/components/stages/Stage5LogisticReg';
 import Stage7SVM from '@/components/stages/Stage7SVM';
 import Stage6NonLinear from '@/components/stages/Stage6NonLinear';
 import Stage7NaiveBayes from '@/components/stages/Stage7NaiveBayes';
-import Stage10Ensembles from '@/components/stages/Stage10Ensembles';
-import Stage3Taxonomy from '@/components/stages/Stage3Taxonomy';
+import Stage11VotingDiversity from '@/components/stages/Stage11VotingDiversity';
+import Stage12BaggingOOB from '@/components/stages/Stage12BaggingOOB';
+import Stage13RandomForest from '@/components/stages/Stage13RandomForest';
+import Stage14AdaBoost from '@/components/stages/Stage14AdaBoost';
+import Stage15GradientBoostingXGBoost from '@/components/stages/Stage15GradientBoostingXGBoost';
+import Stage16StackingAndComparison from '@/components/stages/Stage16StackingAndComparison';
+import Stage17KMeans from '@/components/stages/Stage17KMeans';
+import Stage18Hierarchical from '@/components/stages/Stage18Hierarchical';
 import Stage12PCA from '@/components/stages/Stage12PCA';
 import Stage13NeuralNet from '@/components/stages/Stage13NeuralNet';
 import Stage14Backprop from '@/components/stages/Stage14Backprop';
@@ -95,18 +101,30 @@ export default function SimulationWorkspace() {
       case 10:
         return <Stage7NaiveBayes />;
       case 11:
-        return <Stage10Ensembles />;
+        return <Stage11VotingDiversity />;
       case 12:
-        return <Stage3Taxonomy />;
+        return <Stage12BaggingOOB />;
       case 13:
-        return <Stage12PCA />;
+        return <Stage13RandomForest />;
       case 14:
-        return <Stage13NeuralNet />;
+        return <Stage14AdaBoost />;
       case 15:
-        return <Stage14Backprop />;
+        return <Stage15GradientBoostingXGBoost />;
       case 16:
-        return <Stage16CNN />;
+        return <Stage16StackingAndComparison />;
       case 17:
+        return <Stage17KMeans />;
+      case 18:
+        return <Stage18Hierarchical />;
+      case 19:
+        return <Stage12PCA />;
+      case 20:
+        return <Stage13NeuralNet />;
+      case 21:
+        return <Stage14Backprop />;
+      case 22:
+        return <Stage16CNN />;
+      case 23:
         return <Stage17Transformers />;
       default:
         return <Stage1Intro />;
@@ -217,17 +235,24 @@ export default function SimulationWorkspace() {
               size="md"
               activeId={activeSection}
               onChange={setActiveSection}
-              tabs={STAGE_SECTIONS.map((sec) => ({
-                id: sec.id,
-                tabId: `step-tab-${sec.id}`,
-                icon: SECTION_ICONS[sec.id],
-                prefix: (
-                  <span className="font-mono text-[11px] opacity-75">
-                    {sec.num}.
-                  </span>
-                ),
-                label: sec.label,
-              }))}
+              tabs={STAGE_SECTIONS.map((sec) => {
+                const isSimpleChapter = activeStageId >= 11 && activeStageId <= 16;
+                const displayLabel =
+                  sec.id === 'concept' && isSimpleChapter
+                    ? 'Concept & Visuals'
+                    : sec.label;
+                return {
+                  id: sec.id,
+                  tabId: `step-tab-${sec.id}`,
+                  icon: SECTION_ICONS[sec.id],
+                  prefix: (
+                    <span className="font-mono text-[11px] opacity-75">
+                      {sec.num}.
+                    </span>
+                  ),
+                  label: displayLabel,
+                };
+              })}
             />
           </div>
 

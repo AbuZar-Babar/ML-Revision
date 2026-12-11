@@ -34,7 +34,7 @@ export default function Stage13NeuralNet() {
         }, 1600);
       }, 1500);
     };
-    const unregister = registerProofHandler(14, runProof);
+    const unregister = registerProofHandler(20, runProof);
     return () => {
       unregister();
       clearT();

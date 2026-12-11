@@ -5,7 +5,7 @@ import { Play } from 'lucide-react';
 import { useApp } from '@/context/AppContext';
 import { STAGE_INTERACTIVE_EXAMPLES } from '@/data/interactiveExamples';
 
-// Map new 17-chapter IDs to existing preset example definitions (for chapters
+// Map 23-chapter IDs to existing preset example definitions (for chapters
 // whose Visual Lab canvas does not already have its own built-in preset strip).
 const EXAMPLE_ID_MAP: Record<number, number> = {
   1: 1,
@@ -17,11 +17,17 @@ const EXAMPLE_ID_MAP: Record<number, number> = {
   8: 7,
   9: 8,
   10: 9,
-  11: 10,
-  12: 11,
-  13: 12,
-  14: 13,
-  15: 14,
+  11: 101,
+  12: 102,
+  13: 103,
+  14: 104,
+  15: 105,
+  16: 106,
+  17: 107,
+  18: 108,
+  19: 13,
+  20: 14,
+  21: 15,
 };
 
 interface VisualLabExamplesBarProps {
@@ -79,7 +85,11 @@ export default function VisualLabExamplesBar({
         </div>
 
         <div className="flex flex-wrap items-center gap-3 text-xs">
-          <span className="font-mono tabular-nums font-semibold text-slate-800 dark:text-slate-200">
+          <span
+            className={`${
+              spec.simpleVisualMode ? 'font-sans' : 'font-mono tabular-nums'
+            } font-semibold text-slate-800 dark:text-slate-200`}
+          >
             {evaluation.resultBadge} · {evaluation.resultMetric}
           </span>
 
@@ -113,7 +123,11 @@ export default function VisualLabExamplesBar({
                 <div className="text-[11px] font-semibold text-blue-700 dark:text-blue-400">
                   {step.label}
                 </div>
-                <div className="font-mono text-xs font-semibold tabular-nums text-slate-900 dark:text-slate-100 overflow-x-auto">
+                <div
+                  className={`text-xs font-semibold text-slate-900 dark:text-slate-100 ${
+                    spec.simpleVisualMode ? 'font-sans' : 'font-mono tabular-nums overflow-x-auto'
+                  }`}
+                >
                   {step.math}
                 </div>
                 <p className="text-[11px] leading-relaxed text-slate-500 dark:text-slate-400">

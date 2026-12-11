@@ -20,7 +20,7 @@ export default function OverviewPage() {
       : COURSE_UNITS.filter((u) => u.id === selectedUnitId);
 
   const unitTabs = [
-    { id: 'all' as const, label: 'All 5 Units' },
+    { id: 'all' as const, label: 'All 6 Units' },
     ...COURSE_UNITS.map((u) => ({
       id: u.id as number | 'all',
       label: u.numberLabel,
@@ -37,7 +37,7 @@ export default function OverviewPage() {
       <section className="flex flex-wrap items-end justify-between gap-6 pb-6 border-b border-slate-200 dark:border-slate-800">
         <div className="space-y-3 max-w-2xl">
           <div className="text-xs font-medium text-slate-500 dark:text-slate-400">
-            5 Units <span aria-hidden="true">·</span> {TOTAL_CHAPTERS}{' '}
+            {COURSE_UNITS.length} Units <span aria-hidden="true">·</span> {TOTAL_CHAPTERS}{' '}
             Interactive Chapters <span aria-hidden="true">·</span> Concept, Lab,
             Python &amp; Quiz
           </div>
@@ -109,7 +109,7 @@ export default function OverviewPage() {
         </div>
       </section>
 
-      {/* Sequential 5-Unit, 17-Chapter Grid */}
+      {/* Sequential 6-Unit, 22-Chapter Grid */}
       <div
         role="tabpanel"
         aria-label="Filtered course units"
