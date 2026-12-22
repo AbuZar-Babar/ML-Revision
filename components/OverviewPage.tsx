@@ -1,5 +1,6 @@
 'use client';
 
+import Link from 'next/link';
 import React, { useState } from 'react';
 import { motion } from 'motion/react';
 import { ArrowRight, CheckCircle2, Compass } from 'lucide-react';
@@ -77,6 +78,14 @@ export default function OverviewPage() {
           </button>
         </div>
       </section>
+
+      <Link
+        href="/worksheets/ensemble-learning"
+        className="flex items-center justify-between gap-4 rounded-xl border border-slate-200 bg-white px-5 py-4 font-semibold text-blue-700 hover:border-blue-400 dark:border-slate-700 dark:bg-slate-900 dark:text-blue-400"
+      >
+        Ensemble Learning Worksheet
+        <ArrowRight className="h-4 w-4 shrink-0" aria-hidden="true" />
+      </Link>
 
       {/* Unit Filter Strip + Progress */}
       <section className="flex flex-wrap items-center justify-between gap-4">
